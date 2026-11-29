@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vscode
+node_modules
+Dockerfile
+.dockerignore
+*.md
+server.py
+Thumbs.db
+desktop.ini
