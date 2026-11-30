@@ -50,7 +50,7 @@ const SYN={
      VS{syn.science:2} game end: 1 VP per 2 Science cards played (VS{f:3}: per 3 Forests you own)   VT2 game end: 1 VP per 2 tokens on this card
      VS2{p:1} = 2 VP per Fusion Plant (a number after VS multiplies)   VC game end: 1 VP per full track (a full Wetlands track counts 2)
      Lz place a Settlement that also scores 2 VP per touching Fusion Plant   Uf remove one of your Forests
-     Hfc your Fusion Cells don't turn into Biochar   Mfc3 gain 3x your Fusion Cell production   Bfc every rival loses all Fusion Cells, you gain half
+     Hfc your Fusion Cells don't turn into Biochar   Mfc3 gain 3x the Fusion Cells you have now   Bfc every rival loses all Fusion Cells, you gain half
      Iw4fc each generation +1 Fusion Cell per Wetland on the board (max 4)   Sw take the next card from the deck that places a Wetland
      Y2bc3 discard up to 2 cards from your hand, 3 Biochar each   Fscience.cr2 draw 1: keep it if it is Science, otherwise discard it and gain 2 Cr
      W{rival.science:D1} trigger when a RIVAL plays a Science card */
@@ -292,7 +292,7 @@ Collapse Survey|5|E|recycling||Lr D1|Mark it, clear it, map it.
 Fusion Desalination Works|14|A|fusioncell||A{fc6:Lw}|Salt out, marsh in.
 Fusion Data Center|13|A|fusioncell science||A{fc5:D3}|Every answer costs a little sunshine.
 Battery Bank|10|A|fusioncell power||Hfc|Charged today, spent whenever.
-Fusion Overload|5|E|fusioncell power||Mfc3 Pfc-1|Red lights, full power, no regrets.
+Fusion Overload|7|E|fusioncell power||Mfc3 Pfc-1|Red lights, full power, no regrets.
 Plasma Grow Lamps|11|A|fusioncell soil||A{fc3:Gse4}|Midnight sun for midnight seedlings.
 Peat Carbon Bank|10|A|soil||A{bc3:tok1} VT1|Carbon goes in and never comes out.
 Controlled Burn|4|E|soil|own.f|Uf Gbc6 V1|Fire, but on purpose.
@@ -432,7 +432,7 @@ function run(p,f,id){for(const k of f){const a=k[0],b=k.slice(1);
  else if(a=='T')track(p,b);else if(a=='L')q(p,b);else if(a=='D')draw(p,+b);else if(a=='V'&&/^-?\d+$/.test(b))p.vp+=+b;
  else if(a=='Q'||a=='X'||a=='Z')rival(p,a,b.slice(0,2),+b.slice(2))
  else if(a=='U')q(p,'u') // Uf: remove one of your Forests
- else if(a=='M'){const r=b.slice(0,2);p.res[r]+=+b.slice(2)*Math.max(0,p.pr[r])} // Mfc3: gain 3x your production
+ else if(a=='M'){const r=b.slice(0,2);p.res[r]+=+b.slice(2)*Math.max(0,p.res[r])} // Mfc3: gain 3x the Fusion Cells you have now
  else if(a=='B')blackout(p,b) // Bfc: every rival loses all of it, you gain half
  else if(a=='S')seek(p,b) // Sw: take the next card from the deck that places that tile
  else if(a=='F')gamble(p,b) // Fscience.cr2: draw 1, keep it if Science, otherwise discard it for 2 Cr
@@ -890,15 +890,15 @@ function fx1(t){const a=t[0],b=t.slice(1);let m;
  if(a=='Q'||a=='X')return`<span class="ef"><span class="tx">${a=='Q'?'Steal from a rival':'A rival loses'}</span><span class="n">${b.slice(2)}</span>${resIcon(b.slice(0,2))}</span>`;
  if(a=='Z')return`<span class="ef"><span class="tx">A rival loses</span><span class="n">−${b.slice(2)}</span><span class="pb" style="--c:${RCOL[b.slice(0,2)]}">${resIcon(b.slice(0,2))}</span></span>`;
  if(a=='U')return`<span class="ef">${tileIc('f')}<span class="tx">Remove one of your Forests</span></span>`;
- if(a=='M')return`<span class="ef"><span class="tx">Gain</span><span class="n">${b.slice(2)}×</span><span class="pb" style="--c:${RCOL[b.slice(0,2)]}">${resIcon(b.slice(0,2))}</span><span class="tx">production</span></span>`;
+ if(a=='M')return`<span class="ef nb"><span class="n">${b.slice(2)}×</span><span class="tx">current</span>${resIcon(b.slice(0,2))}</span>`;
  if(a=='B')return`<span class="ef"><span class="tx">Rivals lose all</span>${resIcon(b)}<span class="tx">· you gain half</span></span>`;
  if(a=='S')return`<span class="ef"><span class="tx">Take the next card that places</span>${tileIc(b)}</span>`;
- if(a=='F'){const[x,g]=b.split('.');return`<span class="ef"><span class="n">+1</span>${CARDIC}<span class="tx">keep if</span>${synIc(x)}<span class="tx">else discard:</span>${efR('+',g.slice(2),g.slice(0,2),0)}</span>`}
- if(a=='Y'){const m=b.match(/^(\d+)(\w\w)(\d+)$/);return`<span class="ef"><span class="tx">Discard up to</span><span class="n">${m[1]}</span>${CARDIC}<span class="tx">:</span>${efR('+',m[3],m[2],0)}<span class="tx">each</span></span>`}
- if(a=='H')return`<span class="ef"><span class="tx">Your</span>${resIcon(b)}<span class="tx">no longer turn into</span>${resIcon('bc')}</span>`;
- if(m=t.match(/^I(\w)(\d+)(\w\w)$/))return`<span class="ef"><span class="tx">Each generation</span><span class="n">+1</span>${resIcon(m[3])}<span class="tx">per</span>${tileIc(m[1])}<span class="tx">on the board (max ${m[2]})</span></span>`;
- if(t=='VC')return`<span class="ef"><span class="tx">Game end</span><span class="n">1</span><span class="tx">VP per full track,</span>${tIcon('we')}<span class="tx">counts 2</span></span>`;
- if(t.startsWith('A{')){const[c,g]=t.slice(2,-1).split(':');return`<span class="ef"><span class="tx">Action</span>${c?c.split(',').map(x=>`<span class="n">${x.slice(2)}</span>${resIcon(x.slice(0,2))}`).join(''):''}<span class="tx">→</span>${g.split(',').map(fx1).join('')}</span>`}
+ if(a=='F'){const[x,g]=b.split('.');return`<span class="ef"><span class="n">+1</span>${CARDIC}</span><span class="ef sub"><span class="tx">Not</span>${synIc(x)}<span class="tx">? Discard it:</span>${efR('+',g.slice(2),g.slice(0,2),0)}</span>`}
+ if(a=='Y'){const m=b.match(/^(\d+)(\w\w)(\d+)$/);return`<span class="ef nb"><span class="tx">Discard up to</span><span class="n">${m[1]}</span>${CARDIC}<span class="tx">:</span>${efR('+',m[3],m[2],0)}<span class="tx">each</span></span>`}
+ if(a=='H')return`<span class="ef">${resIcon(b)}<span class="tx">never become</span>${resIcon('bc')}</span>`;
+ if(m=t.match(/^I(\w)(\d+)(\w\w)$/))return`<span class="ef"><span class="n">+1</span>${resIcon(m[3])}<span class="tx">per</span>${tileIc(m[1])}</span><span class="ef sub"><span class="tx">each generation, max ${m[2]}</span></span>`;
+ if(t=='VC')return`<span class="ef"><span class="tx">Per full track:</span>${tIcon('co')}<span class="n">1</span>${tIcon('so')}<span class="n">1</span>${tIcon('we')}<span class="n">2</span><span class="tx">VP</span></span>`;
+ if(t.startsWith('A{')){const[c,g]=t.slice(2,-1).split(':');return`<span class="ef act${c?'':' free'}"><span class="tx">${c?'Action':'Action:'}</span>${c?c.split(',').map(x=>`<span class="n">${x.slice(2)}</span>${resIcon(x.slice(0,2))}`).join('')+'<span class="tx">→</span>':''}${g.split(',').map(fx1).join('')}</span>`}
  if(t.startsWith('W{')){const[w,g]=t.slice(2,-1).split(':'),[k,x]=w.split('.');
   const l=k=='play'?(x=='E'?'<span class="tx">When you play an Event</span>':`<span class="tx">When you play</span>${synIc(x)}`):k=='place'?`<span class="tx">When you place</span>${tileIc(x)}`:k=='any'?`<span class="tx">When anyone places</span>${tileIc(x)}`:k=='rival'?`<span class="tx">When a rival plays</span>${synIc(x)}`:`<span class="tx">When anyone ${x=='co'?'lowers':'raises'}</span>${tIcon(x)}`;
   return`<span class="ef">${l}<span class="tx">:</span>${g.split(',').map(fx1).join('')}</span>`}
@@ -920,7 +920,7 @@ const synHTML=cd=>cd.s.length?`<span class="ctr">${cd.s.filter(k=>SYN[k]).map(k=
 const CARD_SCENES=['ui/card-bg-1.jpg','ui/card-bg-2.jpg','ui/card-bg-3.jpg'];
 function cardBg(n){let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return`--cbg:url(${CARD_SCENES[h%CARD_SCENES.length]});--cbx:${(h>>3)%101}%;--cby:${(h>>11)%101}%;`}
 function cardHTML(cd,p,o={}){const c=SHOWDISC&&!o.full&&G&&p===G.ps[ME]?cost(p,cd):cd.c,s=slug(cd.n),v=cd.f.find(t=>/^V-?\d+$/.test(t)),vp=v?v.slice(1):'',rq=cd.q?`<em class="crq${G&&p.tab&&!reqOk(p,cd)?' bad':''}" title="${reqTxt(cd)}">${reqHTML(cd)}</em>`:'';
- const cx=cd.f.reduce((n,t)=>n+(/^V-?\d+$/.test(t)?0:/^([AWK]\{|VS|VT|[QXZ])/.test(t)?3:1),0); // long effect text gets smaller type so it fits
+ const cx=cd.f.reduce((n,t)=>n+(/^V-?\d+$/.test(t)?0:/^([AWK]\{|VS|VT|VC|[QXZ])/.test(t)?3:1),0); // long effect text gets smaller type so it fits
  return`<div class="pc ${cd.y}${vp?' hv':''}${cx>=6?' lf2':cx>=4?' lf':''}${o.no?' no':''}${o.used?' used':''}" style="${cardBg(cd.n)}${o.st||''}"><span class="ix">${c}</span>${synHTML(cd)}<div class="csp"><div class="cty"><b>${{E:'Event',B:'Build',A:'Active'}[cd.y]}</b></div></div><div class="ccl"><div class="art"><div class="cai">${IMGX[s]?'':`<img src="cards/${s}.png" alt="" onerror="IMGX['${s}']=1;this.remove()">`}</div>${rq}${o.tok?`<em class="ctk" title="Tokens on this card">${TKN}<b>${o.tok}</b></em>`:''}${o.need?'<em class="cnc">Need Credits</em>':''}</div><div class="cpl"><h4>${cd.n}</h4></div><div class="fx">${fxHTML({...cd,f:cd.f.filter(t=>!/^V-?\d+$/.test(t))})}</div><div class="cbt"><p class="cds">${esc(cd.fl||'')}</p>${vp?`<span class="cwv">${WREATH}<b>${vp}</b></span>`:''}</div></div></div>`}
 const cardsGrid=(p,ids=p.tab)=>ids.length?`<div class="pcg">${ids.map(id=>`<div class="pcw">${cardHTML(CARDS[id],p,{used:p.used.includes(id),tok:(p.tok||{})[id]})}</div>`).join('')}</div>`:'<div class="none">No cards played yet.</div>';
 function dismiss(){$('#modal').onclick=e=>{if(e.target.id=='modal')closeModal()}}
@@ -1114,7 +1114,7 @@ const cCost=n=>`<span class="rew"><span class="costbox"><span class="n">-${n}</s
 const CDIAG={'nomad-caravan-union':()=>cCard('#E8871E')+cColon+cCost(2),
  'tinker-collective':()=>cCard('#0047AB')+cColon+cCost(1),
  'northstar-cartographers':()=>`<span class="rew"><span class="n">6</span>${cCard('#8a8f86')}</span>`+cColon+`<span class="rew"><span class="n">3</span>${cCard('#4CBB17')}</span>`,
- 'rubblewright-salvors':()=>cTile('ruin',1)+cColon+cGain('sa',4)+cGain('cr',3),
+ 'rubblewright-salvors':()=>cTile('ruin',1)+cColon+`<span class="rcol">${cGain('sa',4)+cGain('cr',3)}</span>`, // rewards stacked so they fit the box
  'cinderbloom-kilns':()=>cRes('fc')+cEq+`<span class="rew vi">${cRes('bc')}<span class="n">2</span></span>`,
  'hollowfen-rangers':()=>`<span class="drow">${cSyn('wildlife')+cColon+cCost(3)}</span><span class="drow">${cTile('corridor')+cColon}<span class="rew"><span class="n">+1</span><span class="wr">${WREATH}</span></span></span>`, // two rows so both effects fit the box
  'cairn-heavy-industries':()=>cTile('settlement')+cColon+cRew('sa',1),

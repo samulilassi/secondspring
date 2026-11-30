@@ -795,3 +795,14 @@ body.lobby #cnt,body.lobby #set{z-index:60}
 .tsg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px}.tsg>div{display:flex;flex-direction:column;align-items:center;gap:6px}.tsg .syi{width:70px;height:70px}.tsg b{font:600 19px var(--serif);color:var(--bone)}
 .tpg h5{font:700 14px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
 .tex{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tep{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0000002e}
+
+/* card readability: Actions may wrap onto two lines; .sub = small second line of an effect; Rubblewright rewards stacked */
+.pc .fx .ef.act:has(.tl){flex-wrap:wrap;justify-content:center}
+.pc .fx .ef.act:has(.tl)>.tx:first-child{text-align:center}
+.pc .fx .ef.act>.ef{gap:.2em}
+.pc .fx .ef.sub{flex-basis:100%;justify-content:center;font-size:.8em;margin-top:-.15em}.pc .fx .ef.sub .tx{white-space:normal;text-align:center}
+.pc .fx .ef.sub>.tx:first-child:not(:only-child),.pc .fx .ef.nb>.tx:first-child:not(:only-child),.pc .fx .ef.act.free>.tx:first-child:not(:only-child){flex-basis:auto}
+.pc .fx .ef.nb{flex-wrap:wrap}
+.corp-card .rcol{display:flex;flex-direction:column;align-items:flex-start;gap:calc(2 * var(--u))}
+.corp-card .rcol img.cri{width:calc(30 * var(--u));height:calc(30 * var(--u))}
+.corp-card .rcol .n{font-size:calc(24 * var(--u))}
