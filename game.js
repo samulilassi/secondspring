@@ -198,7 +198,7 @@ Conveyor Logistics Hub|15|A|industry engine||K{industry:1} K{engine:1}|Everythin
 Steelworks Union|17|A|industry|syn.industry>=4|W{play.industry:Gsa1,Gcr1}|Strong arms, stronger contracts.
 Rail Museum|10|A|industry recycling||A{sa2:tok1} VT2|Every engine restored is a visitor magnet.
 Plant Maintenance Guild|10|A|power industry||W{any.p:Gsa2}|Every new plant needs a mechanic.
-Trading Post Settlement|24|A|settlement industry||Ls A{sa1:Gcr3}|“Greed, for lack of a better word, is good.”
+Trading Post Settlement|24|A|settlement industry||A{sa1:Gcr3} Ls|“Greed, for lack of a better word, is good.”
 Autonomous Haulers|16|A|engine industry||A{re1:Gsa2,Gcr1}|They drive themselves to the scrapyard.
 Recycled Rail Network|26|A|industry engine|syn.industry>=2|A{:Gsa2} Pcr1|Old tracks, new freight.
 Tool Lending Depot|9|A|industry||A{cr1:Gsa1} Gsa2|Return it by Friday, please.
@@ -336,6 +336,9 @@ turn(){[523,784].forEach((f,i)=>tone(f,.45,'sine',.14,0,i*.14));tone(1047,.6,'tr
 end(){[392,523,659,784,1047].forEach((f,i)=>tone(f,1.1,'triangle',.1,0,i*.16));nz(.6,3000,.05)},gen(){[262,330,392,523].forEach((f,i)=>tone(f,.8,'sine',.1,0,i*.12))}};
 const sfx=k=>{if(AC&&SFX[k])SFX[k]()};
 function setVol(v){vol=v/100;localStorage.ss_vol=vol;if(MG)MG.gain.value=vol;$('#vl').textContent=v+'%'}
+/* Settings → "Show discounts on cards": on = your cards show the price after your discounts, off = the printed price (you still pay the discounted price) */
+let SHOWDISC=localStorage.ss_disc!=='0';
+function setDisc(on){SHOWDISC=on;localStorage.ss_disc=on?'1':'0';if(G&&G.phase==='play'){renderUI();const p=G.ps[ME];if(p&&p.draft&&p.draft.length&&document.querySelector('#modal:not([hidden]) .drf'))draftUI()}}
 
 /* ---------- BACKGROUND MOTES ---------- */
 const cv=$('#bg'),cx=cv.getContext('2d'),M=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.5,s:Math.random()*.0004+.0001,p:Math.random()*6}));
@@ -384,7 +387,7 @@ const log=s=>{G.log.unshift(s);G.log.length=Math.min(G.log.length,3)};
 /* a card name in "The returning world": coloured and clickable; the click shows the card big until you click again */
 const clink=id=>`<span class="lgc" onclick="logCard(${id})">${esc(CARDS[id].n)}</span>`;
 function logCard(id){const cd=CARDS[id];if(!cd||!G)return;document.querySelector('.lgv')?.remove();const el=document.createElement('div');el.className='lgv';el.title='Click to close';
- el.innerHTML=`<div class="pcw">${cardHTML(cd,G.ps[ME]||{c:{n:''}})}</div>`;el.onclick=()=>el.remove();document.body.append(el)}
+ el.innerHTML=`<div class="pcw">${cardHTML(cd,G.ps[ME]||{c:{n:''}},{full:1})}</div>`;el.onclick=()=>el.remove();document.body.append(el)}
 /* game-end points printed on cards: VS{syn.science:2} = 1 per 2 Science cards played, VS{f:3} = 1 per 3 Forests owned, VT2 = 1 per 2 tokens on the card */
 function cardVP(p){let v=0;for(const[id,f]of[...p.tab.map(id=>[id,CARDS[id].f]),['corp',corpFx(p)]])for(const t of f){let m;
  if(m=t.match(/^VS(\d*)\{(.+):(\d+)\}$/)){const k=m[2],n=k.startsWith('syn.')?(p.sp[k.slice(4)]||0):ownT(p,k);v+=(+m[1]||1)*Math.floor(n/+m[3])}
@@ -501,9 +504,10 @@ function mk(i,ci,bot,name){const c=CORPS[ci],p={i,ci,c,bot,name:name||'',tr:TR0,
 const modal=h=>{const m=$('#modal');m.onclick=null;m.innerHTML=h;m.hidden=false},closeModal=()=>{$('#modal').hidden=true};
 const chips=c=>[`<b>${c.cr}</b> Credits`,...Object.entries(c.st||{}).map(([k,v])=>`<b>${v}</b> ${R[k]}`),...Object.entries(c.pr||{}).map(([k,v])=>`<b>+${v}</b> ${R[k]} prod`)].map(x=>`<span>${x}</span>`).join('');
 /* names = the people in the game (seats 0,1,...); bots take the seats after them */
-function start(nb,code,names){au();LASTCUR=undefined;UNDO=null;names=names&&names.length?names:[myName()];
- G={code,nb,gen:1,t:{co:14,so:0,we:0},pend:[],log:[],cells:[],map:{},ps:[],deck:shuf(CARDS.map((_,k)=>k)),disc:[],over:false,cur:null,ti:0,phase:'pick',
-  seats:[...names.map(n=>({name:n,bot:false})),...Array.from({length:nb},()=>({name:'',bot:true}))],pick:0,taken:[],offer:shuf(CORPS.map((_,i)=>i)).slice(0,3)};
+function start(nb,code,names){au();LASTCUR=undefined;UNDO=null;MYPICK=null;names=names&&names.length?names:[myName()];
+ const seats=[...names.map(n=>({name:n,bot:false})),...Array.from({length:nb},()=>({name:'',bot:true}))],cs=shuf(CORPS.map((_,i)=>i));
+ G={code,nb,gen:1,t:{co:14,so:0,we:0},pend:[],log:[],cells:[],map:{},ps:seats.map(()=>null),deck:shuf(CARDS.map((_,k)=>k)),disc:[],over:false,cur:null,ti:0,phase:'pick',
+  seats,offers:seats.map((_,s)=>cs.slice(s*3,s*3+3))}; // every seat gets its own 3 corporations: 12 corporations, 4 seats, nobody shares one
  for(let r=-4;r<=4;r++)for(let q=Math.max(-4,-r-4);q<=Math.min(4,-r+4);q++){const c={id:G.cells.length,q,r,x:HCOL*(q+r/2),y:HROW*r,t:null};G.cells.push(c);G.map[q+','+r]=c}
  shuf(G.cells).slice(0,8).forEach(c=>c.t='R');
  buildBoard();document.body.className='picking';pickScreen();share()}
@@ -513,18 +517,19 @@ function buildBoard(){
  $('#rises').innerHTML=G.cells.map(c=>`<g id="r${c.id}" transform="translate(${c.x},${c.y})"></g>`).join('');$('#badges').innerHTML=G.cells.map(c=>`<g id="b${c.id}" transform="translate(${c.x},${c.y})"></g>`).join('');
  $('#cells').innerHTML=G.cells.map(c=>`<g id="h${c.id}" class="cell" transform="translate(${c.x},${c.y})" onclick="clk(${c.id})"><title></title><g class="gr">${groundSVG(c.id)}</g><polygon class="hx" points="${P}"/><g class="tl"></g><polygon class="hl" points="${P}" fill="url(#stp)"/><polygon class="hb" points="${P}"/></g>`).join('');
  G.cells.forEach(c=>{delete c.dk;drawCell(c)});BOARD=G.code;$('#lob').hidden=true;$('#set').hidden=true}
-/* corporation choice: people choose one after another (seat 0 first), then bots get the corporations that are left */
+/* corporation choice: everyone chooses at the same time from their own 3 (G.offers[seat]); when the last person has chosen, each bot takes one of its 3 */
 function pickScreen(){PICKUI=true;
  if(HELPFIRST!==G.code){HELPFIRST=G.code;help(true);return} // first, show How to play once per game
  if(document.querySelector('#modal:not([hidden]) .help.first'))return; // still reading it: don't cover it
- if(G.pick===ME)showPick();
- else modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Waiting for <b>${esc(G.seats[G.pick].name)}</b> to choose a corporation…</p></div>`)}
-function showPick(){modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Three charters were offered to you. The other corporations go to your rivals.</p><div class="cards3">${G.offer.map(ci=>{const c=CORPS[ci];return corpCardHTML(c,ci)}).join('')}</div></div>`)}
-function choose(ci){if(!G||G.phase!=='pick'||G.pick!==ME||!G.offer.includes(ci))return;
- const s=G.pick,humans=G.seats.filter(x=>!x.bot).length;G.ps[s]=mk(s,ci,false,G.seats[s].name);G.taken.push(ci);G.pick++;
- if(G.pick<humans){G.offer=shuf(CORPS.map((_,i)=>i).filter(i=>!G.taken.includes(i))).slice(0,3);pickScreen();share();return}
- const rest=shuf(CORPS.map((_,i)=>i).filter(i=>!G.taken.includes(i)));
- for(let i=humans;i<G.seats.length;i++)G.ps[i]=mk(i,rest[i-humans],true);
+ if(!G.ps[ME])showPick();
+ else modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Waiting for <b>${G.seats.map((x,i)=>!x.bot&&!G.ps[i]?esc(x.name):null).filter(x=>x).join(', ')}</b> to choose a corporation…</p></div>`)}
+function showPick(){modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Three charters were offered to you. The other corporations go to your rivals.</p><div class="cards3">${G.offers[ME].map(ci=>{const c=CORPS[ci];return corpCardHTML(c,ci)}).join('')}</div></div>`)}
+/* MYPICK = your choice, kept in this browser: if another player saved the game at the same moment, your save is refused, and applyState chooses again on the newer game */
+let MYPICK=null;
+function choose(ci){if(!G||G.phase!=='pick'||G.ps[ME]||!G.offers[ME].includes(ci))return;MYPICK={k:G.code,ci};
+ G.ps[ME]=mk(ME,ci,false,G.seats[ME].name);
+ if(G.seats.some((x,i)=>!x.bot&&!G.ps[i])){pickScreen();share();return} // someone is still choosing
+ G.seats.forEach((x,i)=>{if(x.bot)G.ps[i]=mk(i,G.offers[i][Math.floor(Math.random()*G.offers[i].length)],true)});
  G.phase='play';G.ti=0;G.cur=order()[0].i;PICKUI=false;
  document.body.className='';closeModal();log('Generation 1 begins');sfx('card');render();runBots()}
 function adv(){while(G.pend.length&&typeof G.pend[0]=='string'&&!valid(G.pend[0]).length)G.pend.shift();render()}
@@ -540,7 +545,8 @@ function cpDo(){const p=G.ps[ME],it=G.pend[0];if(!it||!it.dc||!myTurn())return;G
 /* at the start you see 10 cards and keep 5, each generation you see 5 and keep 3; the rest go to the discard pile */
 let DSEL=[];
 function draftUI(){const p=G.ps[ME];if(!p.draft||!p.draft.length)return;const need=Math.min(p.keep||3,p.draft.length);DSEL=DSEL.filter(x=>p.draft.includes(x));
- modal(`<div class="drf"><h2>Choose ${need} card${need>1?'s':''} to keep</h2><p>${skipOk(p)?`Each card you leave gives you +${DRAFT_CR} ${resIcon('cr')} and goes to the discard pile.`:p.draft.length>need?`The other ${p.draft.length-need} go to the discard pile.`:'Click the cards to keep them.'}${myTurn()?'':' You can choose now: the cards join your hand when your turn starts.'}</p><div class="pcg">${p.draft.map(id=>`<div class="pcw${DSEL.includes(id)?' sel':''}" onclick="drTog(${id})">${cardHTML(CARDS[id],p,{})}${skipOk(p)&&!DSEL.includes(id)?`<span class="dcr" style="--c:${RCOL.cr}">+${DRAFT_CR}${resIcon('cr')}</span>`:''}</div>`).join('')}</div><button class="pri" ${DSEL.length==need||skipOk(p)&&DSEL.length<need?'':'disabled'} onclick="drKeep()">Keep ${DSEL.length} / ${need}${skipOk(p)&&DSEL.length<need?`<span class="dcb" style="--c:${RCOL.cr}"> · +${DRAFT_CR*(need-DSEL.length)}${resIcon('cr')}</span>`:''}</button></div>`)}
+ const txt=`${skipOk(p)?`Each card you leave gives you +${DRAFT_CR} ${resIcon('cr')} and goes to the discard pile.`:p.draft.length>need?'':'Click the cards to keep them.'}${myTurn()?'':' You can choose now: the cards join your hand when your turn starts.'}`.trim();
+ modal(`<div class="drf"><h2>Choose ${need} card${need>1?'s':''} to keep</h2>${txt?`<p>${txt}</p>`:''}<div class="pcg">${p.draft.map(id=>`<div class="pcw${DSEL.includes(id)?' sel':''}" onclick="drTog(${id})">${cardHTML(CARDS[id],p,{})}${skipOk(p)&&!DSEL.includes(id)?`<span class="dcr" style="--c:${RCOL.cr}">+${DRAFT_CR}${resIcon('cr')}</span>`:''}</div>`).join('')}</div><button class="pri" ${DSEL.length==need||skipOk(p)&&DSEL.length<need?'':'disabled'} onclick="drKeep()">Keep ${DSEL.length} / ${need}${skipOk(p)&&DSEL.length<need?`<span class="dcb" style="--c:${RCOL.cr}"> · +${DRAFT_CR*(need-DSEL.length)}${resIcon('cr')}</span>`:''}</button></div>`)}
 function drTog(id){const p=G.ps[ME];if(!p.draft)return;const need=Math.min(p.keep||3,p.draft.length);if(DSEL.includes(id))DSEL=DSEL.filter(x=>x!==id);else if(DSEL.length<need)DSEL.push(id);draftUI()}
 /* choosing before your turn: the choice stays in this browser (PRE) and is applied when your turn starts, so two players never save the game at the same time */
 let PRE=null;
@@ -612,7 +618,8 @@ function income(){for(const p of G.ps){const r=p.res;if(!p.tab.some(id=>CARDS[id
   p.used=[];
   p.draft=[];for(let i=0;i<(p.c.see||5);i++){const c=deal(p);if(c!=null)p.draft.push(c)}p.keep=3;if(p.bot)botDraft(p)}
  G.gen++;log(`Generation ${G.gen} begins`);sfx('gen')}
-/* pass the turn to the next player; after the last one, income arrives and a new generation starts. Returns false when the game ends */
+/* pass the turn to the next player; after the last one, income arrives and a new generation starts. Returns false when the game ends.
+   The game only ends here, after the last player of a generation: full tracks or generation 15 let that generation finish first */
 function nextSeat(){G.ti++;
  if(G.ti>=G.ps.length){income();if(over()||G.gen>15){G.cur=null;render();fin();return false}G.ti=0;log(`${lname(order()[0])} starts generation ${G.gen}`)}
  G.cur=order()[G.ti].i;return true}
@@ -620,8 +627,7 @@ function nextSeat(){G.ti++;
 async function nextGen(){if(busy())return;if(!nextSeat())return;render();await runBots()}
 /* bots are played by the host's browser (in solo: yours) */
 async function runBots(){if(RUNNING||!G||G.over||G.phase!=='play'||(NET&&runnerSeat()!==ME))return;const g=G;RUNNING=true;
- try{while(G===g&&!G.over&&G.ps[G.cur].bot){render();await botTurn(G.ps[G.cur]);if(G!==g)return;if(!nextSeat())return;render()}}finally{RUNNING=false}
- if(G===g&&!G.over&&over())fin()}
+ try{while(G===g&&!G.over&&G.ps[G.cur].bot){render();await botTurn(G.ps[G.cur]);if(G!==g)return;if(!nextSeat())return;render()}}finally{RUNNING=false}}
 function fin(){G.over=true;const r=[...G.ps].sort((a,b)=>score(b)-score(a));share();sfx('end');
  modal(`<div class="pickp"><h2>${r[0].i===ME?'The spring is yours':r[0].bot?'The world greens without you':esc(r[0].name)+' takes the spring'}</h2><p>CO₂ ${G.t.co} · Soil ${G.t.so}% · Wetlands ${G.t.we}/9</p><ol class="rank">${r.map(p=>`<li style="--c:${PC[p.i]}">${mono(p.c)}<b>${p.c.n}</b>${p.bot?'':`<small>${esc(p.name||myName())}</small>`}<span class="vp"><b>${score(p)}</b> VP</span></li>`).join('')}</ol><button class="pri" onclick="lobby()">Back to lobby</button></div>`)}
 
@@ -712,15 +718,15 @@ function idleWarn(){let el=$('#idlew');
  el.textContent=s>0?`You've been idle · a bot takes over your turn in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Make a move to stay in.`:`You've been idle · a bot is taking over your turn any moment now.`;
  el.hidden=false}
 setInterval(idleWarn,500);
-function applyState(t){const was=G;NET.applying=true;
+function applyState(t){const was=G;let redo=null;NET.applying=true;
  try{G=hydrate(t);if(BOARD!==G.code){au();buildBoard()}else G.cells.forEach(drawCell);NET.last=ser();
-  if(G.phase==='pick'){document.body.className='picking';pickScreen();return}
+  if(G.phase==='pick'){document.body.className='picking';if(MYPICK&&MYPICK.k===G.code&&!G.ps[ME])redo=MYPICK.ci;else pickScreen();return}
   if(PICKUI){PICKUI=false;closeModal()}document.body.className='';render();
   if(G.over){if(!was||!was.over)fin();return}}
- finally{if(NET)NET.applying=false}
+ finally{if(NET)NET.applying=false;if(redo!=null)choose(redo)} // your corporation choice was not saved (someone saved first): choose it again on the newest game
  runBots()}
 function setp(){const s=$('#set');s.hidden=!s.hidden;fillSet()}
-function fillSet(){$('#set').innerHTML=`<b>Settings</b><label>Music volume <span id="vl">${Math.round(vol*100)}%</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" oninput="setVol(this.value)"></label><button onclick="help()">How to play</button><button onclick="cardsPage()">Cards</button>${G?`<button onclick="lobby()">Leave to lobby</button><small>Lobby code: ${G.code}</small>`:''}`}
+function fillSet(){$('#set').innerHTML=`<b>Settings</b><label>Music volume <span id="vl">${Math.round(vol*100)}%</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" oninput="setVol(this.value)"></label><label class="chk"><input type="checkbox" ${SHOWDISC?'checked':''} onchange="setDisc(this.checked)">Show discounts on cards</label><button onclick="help()">How to play</button><button onclick="cardsPage()">Cards</button>${G?`<button onclick="lobby()">Leave to lobby</button><small>Lobby code: ${G.code}</small>`:''}`}
 function help(first){$('#set').hidden=true; // first = shown before choosing a corporation
  const I={co:`<span class="il">${tIcon('co')}</span>`,so:`<span class="il">${tIcon('so')}</span>`,we:`<span class="il">${tIcon('we')}</span>`},
  hx=n=>TILEDATA[n]?`<svg class="hxi" viewBox="-34 -32 68 61"><use href="#ti-${n}"/></svg>`:'',
@@ -885,7 +891,7 @@ const synHTML=cd=>cd.s.length?`<span class="ctr">${cd.s.filter(k=>SYN[k]).map(k=
    To add or swap scenes: put the pictures in ui/ and list them here. */
 const CARD_SCENES=['ui/card-bg-1.jpg','ui/card-bg-2.jpg','ui/card-bg-3.jpg'];
 function cardBg(n){let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return`--cbg:url(${CARD_SCENES[h%CARD_SCENES.length]});--cbx:${(h>>3)%101}%;--cby:${(h>>11)%101}%;`}
-function cardHTML(cd,p,o={}){const c=cost(p,cd),s=slug(cd.n),v=cd.f.find(t=>/^V-?\d+$/.test(t)),vp=v?v.slice(1):'',rq=cd.q?`<em class="crq${G&&p.tab&&!reqOk(p,cd)?' bad':''}" title="${reqTxt(cd)}">${reqHTML(cd)}</em>`:'';
+function cardHTML(cd,p,o={}){const c=SHOWDISC&&!o.full&&G&&p===G.ps[ME]?cost(p,cd):cd.c,s=slug(cd.n),v=cd.f.find(t=>/^V-?\d+$/.test(t)),vp=v?v.slice(1):'',rq=cd.q?`<em class="crq${G&&p.tab&&!reqOk(p,cd)?' bad':''}" title="${reqTxt(cd)}">${reqHTML(cd)}</em>`:'';
  const cx=cd.f.reduce((n,t)=>n+(/^V-?\d+$/.test(t)?0:/^([AWK]\{|VS|VT|[QXZ])/.test(t)?3:1),0); // long effect text gets smaller type so it fits
  return`<div class="pc ${cd.y}${vp?' hv':''}${cx>=6?' lf2':cx>=4?' lf':''}${o.no?' no':''}${o.used?' used':''}" style="${cardBg(cd.n)}${o.st||''}"><span class="ix">${c}</span>${synHTML(cd)}<div class="csp"><div class="cty"><b>${{E:'Event',B:'Build',A:'Active'}[cd.y]}</b></div></div><div class="ccl"><div class="art"><div class="cai">${IMGX[s]?'':`<img src="cards/${s}.png" alt="" onerror="IMGX['${s}']=1;this.remove()">`}</div>${rq}${o.tok?`<em class="ctk" title="Tokens on this card">${TKN}<b>${o.tok}</b></em>`:''}${o.need?'<em class="cnc">Need Credits</em>':''}</div><div class="cpl"><h4>${cd.n}</h4></div><div class="fx">${fxHTML({...cd,f:cd.f.filter(t=>!/^V-?\d+$/.test(t))})}</div><div class="cbt"><p class="cds">${esc(cd.fl||'')}</p>${vp?`<span class="cwv">${WREATH}<b>${vp}</b></span>`:''}</div></div></div>`}
 const cardsGrid=(p,ids=p.tab)=>ids.length?`<div class="pcg">${ids.map(id=>`<div class="pcw">${cardHTML(CARDS[id],p,{used:p.used.includes(id),tok:(p.tok||{})[id]})}</div>`).join('')}</div>`:'<div class="none">No cards played yet.</div>';

@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible,.cc:focus-visible{outline:2px solid var
 #gear{padding:0;width:46px;height:46px;background:none;border:0;border-radius:50%;color:#b7e08a;line-height:0}#gear:hover:not(:disabled){background:none}#gear img{width:100%;height:100%;display:block;transition:transform .3s,filter .2s}#gear:hover img{transform:rotate(30deg) scale(1.07);filter:brightness(1.1)}#gear:hover svg{animation:spin 2.5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #set{top:70px;right:16px;display:grid;gap:10px;z-index:6;width:226px}
-#set label{display:grid;gap:5px}#set label span{float:right;opacity:.7}input[type=range]{width:100%;accent-color:var(--lime)}
+#set label{display:grid;gap:5px}#set label.chk{display:flex;align-items:center;gap:8px;cursor:pointer}#set label.chk input{accent-color:var(--lime);width:16px;height:16px;margin:0}#set label span{float:right;opacity:.7}input[type=range]{width:100%;accent-color:var(--lime)}
 #tab{right:84px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:start}#tab p{font-size:11px;opacity:.7;max-width:130px;text-shadow:0 1px 6px #000}#tab>small{text-shadow:0 1px 6px #000;opacity:.9}
 #ask{top:104px;left:50%;transform:translateX(-50%);z-index:4;background:var(--lime);color:#14260f;font-weight:700;padding:8px 20px;border-radius:999px;box-shadow:0 0 0 4px #b9de8c40,0 8px 20px #0006;animation:askp 1.6s ease-in-out infinite}
 @keyframes askp{50%{box-shadow:0 0 0 9px #b9de8c1a,0 8px 20px #0006}}
