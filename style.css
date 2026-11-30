@@ -806,3 +806,9 @@ body.lobby #cnt,body.lobby #set{z-index:60}
 .corp-card .rcol{display:flex;flex-direction:column;align-items:flex-start;gap:calc(2 * var(--u))}
 .corp-card .rcol img.cri{width:calc(30 * var(--u));height:calc(30 * var(--u))}
 .corp-card .rcol .n{font-size:calc(24 * var(--u))}
+
+/* Lexend for small explanation text: tracks bar, corporation card start and effect lines, playing card effect words */
+:root{--ui2:"Lexend","Segoe UI",system-ui,sans-serif}
+.ga .tn,.ga .gag,
+.corp-card .start-line,.corp-card .effect-line,
+.pc .fx .tx{font-family:var(--ui2)}
