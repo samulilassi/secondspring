@@ -519,8 +519,8 @@ function buildBoard(){
  G.cells.forEach(c=>{delete c.dk;drawCell(c)});BOARD=G.code;$('#lob').hidden=true;$('#set').hidden=true}
 /* corporation choice: everyone chooses at the same time from their own 3 (G.offers[seat]); when the last person has chosen, each bot takes one of its 3 */
 function pickScreen(){PICKUI=true;
- if(HELPFIRST!==G.code){HELPFIRST=G.code;help(true);return} // first, show How to play once per game
- if(document.querySelector('#modal:not([hidden]) .help.first'))return; // still reading it: don't cover it
+ if(!tutSeen()&&HELPFIRST!==G.code){HELPFIRST=G.code;help(true);return} // your first game in this browser: show the How to play tutorial first
+ if(document.querySelector('#modal:not([hidden]) .tut.first'))return; // still reading it: don't cover it
  if(!G.ps[ME])showPick();
  else modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Waiting for <b>${G.seats.map((x,i)=>!x.bot&&!G.ps[i]?esc(x.name):null).filter(x=>x).join(', ')}</b> to choose a corporation…</p></div>`)}
 function showPick(){modal(`<div class="pickp"><h2>Choose your corporation</h2><p>Three charters were offered to you. The other corporations go to your rivals.</p><div class="cards3">${G.offers[ME].map(ci=>{const c=CORPS[ci];return corpCardHTML(c,ci)}).join('')}</div></div>`)}
@@ -727,51 +727,79 @@ function applyState(t){const was=G;let redo=null;NET.applying=true;
  runBots()}
 function setp(){const s=$('#set');s.hidden=!s.hidden;fillSet()}
 function fillSet(){$('#set').innerHTML=`<b>Settings</b><label>Music volume <span id="vl">${Math.round(vol*100)}%</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" oninput="setVol(this.value)"></label><label class="chk"><input type="checkbox" ${SHOWDISC?'checked':''} onchange="setDisc(this.checked)">Show discounts on cards</label><button onclick="help()">How to play</button><button onclick="cardsPage()">Cards</button>${G?`<button onclick="lobby()">Leave to lobby</button><small>Lobby code: ${G.code}</small>`:''}`}
-function help(first){$('#set').hidden=true; // first = shown before choosing a corporation
- const I={co:`<span class="il">${tIcon('co')}</span>`,so:`<span class="il">${tIcon('so')}</span>`,we:`<span class="il">${tIcon('we')}</span>`},
- hx=n=>TILEDATA[n]?`<svg class="hxi" viewBox="-34 -32 68 61"><use href="#ti-${n}"/></svg>`:'',
- rc=k=>`<span style="--c:${RCOL[k]}">${resIcon(k)}</span>`,
- row=(ic,t,x,c)=>`<div class="hrw${c?'':' nv'}"><div class="hic">${ic}</div><div><b>${t}</b><span class="ht">${x}</span></div>${c?`<em class="vpc">${c}</em>`:''}</div>`,
- cell=(ic,t,x)=>`<div class="hcl"><div class="hic">${ic}</div><b>${t}</b><span class="ht">${x}</span></div>`,
- step=(n,t,x)=>`<div class="hstp"><i>${n}</i><div><b>${t}</b><span class="ht">${x}</span></div></div>`,
- sec=(t,b,n)=>`<section class="hs"><h3>${t}</h3>${n?`<p class="hn">${n}</p>`:''}${b}</section>`,
- ty=(c,n,x)=>`<span class="hty" style="--t:${c}"><b>${n}</b> ${x}</span>`;
- const goal=sec('The goal',`<div class="hgl"><div class="hg">${tIcon('co')}<b>14 → 0</b><small>CO₂ (tonnes)</small></div><div class="hg">${tIcon('so')}<b>0 → 14%</b><small>Soil</small></div><div class="hg">${tIcon('we')}<b>0 → 9</b><small>Wetlands</small></div></div>`,'Heal the world. Each track step is <b>+1</b> {VP}. The game ends when all three are full or generation 15 ends. <b>Highest score wins.</b>'),
- path=sec('Path to victory',
-  step(1,'Build your engine','Play cheap Build cards that add production, the boxed numbers. Income = 10 Credits, +1 for each track step you have made, + Credit production.')
- +step(2,'Turn income into progress','Spend Seeds on Forests, Biochar on Soil, Credits on Wetlands. Each track step is +1 {VP}.')
- +step(3,'Claim the board','Settle beside Forests and Wetlands, and put Wildlife Corridors by Forests. These tiles score as the world greens.')
- +step(4,'Finish ahead','Full tracks end the game. Close it out while you lead, before generation 15 ends.')),
- loop=sec('Each generation',
-  step(1,'Act','Play cards, use card Actions and standard projects, in any order. When a tile is due, click a glowing hex.')
- +step(2,'Hold <span class="hnx">Next generation</span>','Your rivals take their turns.')
- +step(3,'Income arrives','Credits = 10, +1 for each track step you have made, + Credit production. Other resources arrive as produced. Fusion Cells turn into Biochar. You see 5 cards and keep 3.')),
- vp=sec('Every way to score {VP}',
-  row(I.co,'Track steps',`Every step you move ${I.co}${I.so}${I.we}`,'1 {VP} per step')
- +row(`{VPL:2}`,'Cards with {VP}','A card showing {VP:3} adds 3 once played.','as shown')
- +row(hx('settlement'),'Settlements','Scores for every Forest or Wetland touching it.','1 per neighbour')
- +row(hx('corridor'),'Wildlife Corridors','Score for every Forest or Wetland touching one you own.','1 per neighbour'),'Your score is the sum of these four:'),
- tiles=sec('Tiles',
-  row(hx('forest'),'Forest',`${I.co} −1 and +1 {VP}. Forest tile gives 2 ${rc('se')} when placed next to a Wetland.`)
- +row(hx('wetland'),'Wetland',`${I.we} +1 and +1 {VP}.`)
- +row(hx('power'),'Fusion Plant',`${efR('+',1,'fc',1)} a production boost. Next to a Settlement: +1 ${rc('cr')} production too.`)
- +row(hx('settlement'),'Settlement','Gives 1 {VP} for every adjacent Forest or Wetland. Can\'t be placed next to another Settlement.')
- +row(hx('corridor'),'Wildlife Corridor','Gives 1 {VP} for every adjacent Forest or Wetland. Must touch a Forest if a free hex beside one exists.')
- +row(hx('ruin'),'Ruin',`Blocks its hex. Clear it for +3 ${rc('sa')}, then build there.`)),
- res=sec('Resources',
-  row(rc('cr'),'Credits','Pay for cards and projects.')
- +row(rc('sa'),'Salvage','Pays 2 each toward Industry cards.')
- +row(rc('re'),'Rare mineral','Pays 3 each toward Engine cards.')
- +row(rc('se'),'Seeds','8 grow a Forest.')
- +row(rc('fc'),'Fusion Cells','Become Biochar when the generation ends.')
- +row(rc('bc'),'Biochar','8 raise Soil by 1.'),'Your corporation bends one rule: hover its panel.'),
- card=sec('Reading a card',
-  `<div class="hlg">${cell('<span class="hix">12</span>','Cost','In Credits. Matching resources can pay part.')}${cell(efR('+',2,'cr',1),'Boxed','Production: arrives every generation.')}${cell(`<span style="--c:${RCOL.sa}">${efR('+',3,'sa',0)}</span>`,'Plain','A gain: arrives when you play the card.')}${cell(`<span class="ef"><span class="n">−</span>${tIcon('co')}</span><span class="ef"><span class="n">+</span>${tIcon('so')}</span><span class="ef"><span class="n">+</span>${tIcon('we')}</span>`,'Track step','Moves a track one step: +1 {VP}.')}${cell(`<span class="ef"><span class="n">+2</span>${CARDIC}</span>`,'Draw','Take cards from your deck.')}${cell(`{VPL:2}`,'Victory points','Counted at the end.')}</div>`
- +`<div class="hcl wide"><div class="hic"><span class="ef"><span class="tx">Action</span><span class="n">2</span>${rc('bc')}<span class="tx">→</span><span class="n">+</span>${tIcon('so')}</span></div><b>Action</b><span class="ht">Active cards only. Once per generation, pay the left side to get the right side.</span></div>`
- +`<div class="htys">${ty('#E8871E','Event','played once')}${ty('#4CBB17','Build','stays in play')}${ty('#0047AB','Active','an Action each generation')}</div>`),
- std=sec('Standard projects',`<div class="hsp">${Object.values(STD).map(s=>`<span class="pl">${stdLabel(s.l)}</span>`).join('')}</div>`,'In the resource bar, under Seeds and Biochar. Both move a track (+1 {VP}).');
- modal(`<div class="help${first?' first':''}"><div class="hph"><h2>How to play</h2><p>Second Spring: bring a wrecked world back to life, and finish with the most points.</p><button class="pri" onclick="${first?'helpDone()':'closeModal()'}">Got it</button></div><div class="hpb"><div class="hpc">${goal}${path}${std}</div><div class="hpc">${loop}${vp}</div><div class="hpc">${res}${tiles}</div><div class="hpc">${card}</div></div></div>`.replace(/\{VP(L)?(?::(\w+))?\}/g,(m,l,n)=>`<span class="hvp${l?' lg':''}" title="Victory points">${WREATH}${n?`<span class="hvn">${n}</span>`:''}</span>`));if(!first)dismiss()}
-function helpDone(){closeModal();if(G&&G.phase==='pick')pickScreen()}
+/* ---------- HOW TO PLAY: a step-by-step tutorial ----------
+   Shown once before your first game (remembered in this browser as localStorage.ss_tut), and any time from Settings > How to play.
+   TUT.p = the page you are on. TUT_PAGES says which main step (progress bar) each page belongs to: step 4 has 4 tile pages (Forest, Wetland, Fusion Plant, Ruin). */
+let TUT={p:0,first:false};
+const TUT_MAIN=[['Goal',()=>tIcon('co')],['Pays',()=>`<span class="hvp">${WREATH}</span>`],['Score',()=>tTile('settlement')],['Tiles',()=>tTile('forest')],['Cards',()=>CARDIC],['Resources',()=>resIcon('cr')],['Synergies',()=>synIc('industry')]];
+const TUT_TILES=[['forest','f'],['wetland','w'],['power','p'],['ruin','x']]; // the tile pages of step 4: tile-art file name, tile letter
+const TUT_PAGES=[0,1,2,3,3,3,3,4,5,6];
+const tutSeen=()=>{try{return localStorage.ss_tut==='1'}catch(e){return false}};
+/* small building blocks for the tutorial pages */
+const tW=(n,c='lg')=>`<span class="hvp ${c}">${WREATH}${n!==''?`<span class="hvn">${n}</span>`:''}</span>`, // victory point wreath
+ tBox=k=>`<span class="pb" style="--c:${RCOL[k]}">${resIcon(k)}</span>`, // an empty production box
+ tTile=(n,c='')=>`<img class="tti ${c}" src="tile-art/${n}.png" alt="">`,
+ tN=x=>`<b class="tnum">${x}</b>`, tS=x=>`<i class="tsy">${x}</i>`, tT=x=>`<span class="ttx">${x}</span>`,
+ tR=(...a)=>`<div class="trw">${a.join('')}</div>`,
+ TADJ='<svg class="tadj" viewBox="0 0 32 20" role="img" aria-label="next to"><polygon points="2,10 6,2 14,2 18,10 14,18 6,18"/><polygon class="b" points="14,10 18,2 26,2 30,10 26,18 18,18"/></svg>',
+ TNO='<svg class="tno" viewBox="0 0 20 20" role="img" aria-label="not"><circle cx="10" cy="10" r="8"/><line x1="4.5" y1="15.5" x2="15.5" y2="4.5"/></svg>',
+ TGEN='<svg class="tgen" viewBox="0 0 24 24" role="img" aria-label="each generation"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v5h-5"/></svg>',
+ TSTAR='<svg class="tstar" viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1 12.6,7 19,7.5 14,11.6 15.6,18 10,14.6 4.4,18 6,11.6 1,7.5 7.4,7"/></svg>',
+ TWARN='<svg class="twarn" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#e0b84a"/><rect x="9" y="4.5" width="2" height="7" rx="1" fill="#14260f"/><circle cx="10" cy="14.5" r="1.3" fill="#14260f"/></svg>';
+/* one track gauge, finished: the same markup as the track bar at the top of the game (arc() in renderUI) */
+function tutGauge(c,ic,nm,v,u,lit,t){let lv='';for(let i=0;i<t;i++){const d=180+(i+.5)*180/t,a=d*Math.PI/180;lv+=`<g class="glf${i<lit?' on':''}" transform="translate(${(85+68*Math.cos(a)).toFixed(1)} ${(88+68*Math.sin(a)).toFixed(1)}) rotate(${(d+90).toFixed(1)})"><polygon class="l1" points="0,-7.5 -4.6,0 0,7.5"/><polygon class="l2" points="0,-7.5 4.6,0 0,7.5"/></g>`}
+ const ck='<svg class="ck" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="#b9de8c"/><path d="M3.8 7.3l2.2 2.2 4.2-4.6" stroke="#14260f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ return`<div class="ga ${c} done"><svg viewBox="0 0 170 104" aria-hidden="true"><path class="rim" d="M12 92 A73 73 0 0 1 158 92"/>${lv}<path class="dn" d="M22 92 A63 63 0 0 1 148 92"/></svg><div class="gac"><div class="gar"><span class="gai">${ic}</span><b class="gav">${v}${u?`<small>${u}</small>`:''}</b>${ck}</div><span class="tn">${nm}</span></div></div>`}
+function tutPage(p){
+ const prodCr=efR('+',1,'cr',1),stepPays=k=>tR(tS(k=='co'?'−':'+'),tIcon(k),tS('='),tW(1),tS('+'),prodCr);
+ const tile=(n,name,txt,...rows)=>`<h3>Lay the tiles</h3><div class="ttp"><div class="ttpi">${tTile(n,'xl')}</div><div class="ttpb"><h4>${name}</h4><p>${txt}</p>${rows.join('')}</div></div>`;
+ const hot=(n,name,rule)=>`<div class="thot"><div class="thh">${TSTAR}<h4>${name}</h4></div>${tTile(n,'lg')}${tR(tW(1),tT('per'),TADJ,tTile('forest','sm'),tT('/'),tTile('wetland','sm'))}${rule}<div class="tmax">${tT('max')}${tN(3)}${tT('per player')}</div></div>`;
+ switch(p){
+ case 0:return`<h3>Bring the world back to life</h3><div class="tgl">${[['co','CO₂','14','0'],['so','Soil','0','14%'],['we','Wetlands','0','9']].map(([k,n,a,b])=>`<div class="tcd">${tIcon(k)}<b>${n}</b>${tR(tN(a),tS('→'),`<b class="tnum on">${b}</b>`)}</div>`).join('')}</div>${tR('<span class="tbig">Most</span>',tW('','xl'),'<span class="tbig">wins</span>')}`;
+ case 1:return`<h3>Each step earns twice</h3>${tR(tS('−'),tIcon('co'),tT('or'),tS('+'),tIcon('so'),tT('or'),tS('+'),tIcon('we'))}${tR(tS('='),tW(1,'xl'),tS('+'),prodCr)}${tR(tBox('cr'),tS('='),tT('production'))}`
+  +`<div class="tnote">${tR(TWARN,tT('A full track no longer gives'),tW(''),tT('or'),prodCr)}</div>`
+  +`<div class="tend">${tR(`<div class="panel tga">${tutGauge('k-co',CO2SVG,'CO₂ in the air',0,'T',0,14)+tutGauge('k-so',LEAF,'Soil',14,'%',14,14)+tutGauge('k-we',DROP,'Wetlands',9,'',9,9)}</div>`,tT('or'),tN(15),tT('generations'),tS('→'),tT('game ends'))}</div>`;
+ case 2:return`<h3>Green neighbours, more points</h3><div class="thots">${hot('settlement','Settlement',tR(TNO,TADJ,tTile('settlement','sm')))}${hot('corridor','Wildlife Corridor',tR(tT('must touch'),tTile('forest','sm')))}</div>`;
+ case 3:return tile('forest','Forest','Lowers CO₂ by one step. Placed next to a Wetland, it also gives you 2 Seeds.',stepPays('co'),tR(TADJ,tTile('wetland','sm'),tS('→'),efR('+',2,'se',0)),tR(tN(8),resIcon('se'),tS('→'),tTile('forest','sm')));
+ case 4:return tile('wetland','Wetland','Raises the Wetlands track by one step.',stepPays('we'));
+ case 5:return tile('power','Fusion Plant','Gives you Fusion Cell production. Next to a Settlement, it gives Credit production too.',tR(efR('+',1,'fc',1)),tR(TADJ,tTile('settlement','sm'),tS('→'),prodCr));
+ case 6:return tile('ruin','Ruin','Blocks its hex. Clear it to get 3 Salvage, then you can build there.',tR(TNO,tTile('ruin','sm'),tT('blocked')),tR(tT('clear'),tS('→'),efR('+',3,'sa',0)));
+ case 7:{const i=CARDS.findIndex(c=>c.n=='Cement Kiln Restart'),cd=CARDS[i<0?0:i]; // a real card that has both production and a one-time gain
+  const L=(s,t,inner,y)=>`<div class="tlb ${s}" data-t="${t}"${y?` data-y="${y}"`:''}>${inner}</div>`,
+   ty=[['#E8871E','#2A1400','Event','once'],['#4CBB17','#0F2506','Build','stays'],['#0047AB','#fff','Active','Action']].map(([c,x,n,d])=>`<span class="trw"><span class="tty" style="--t:${c};--x:${x}">${n}</span>${tT(d)}</span>`).join('');
+  return`<h3>Reading a card</h3><div class="tcs"><svg class="tln" aria-hidden="true"></svg>`
+   +`<div class="tcl">${L('tsl','.ix',tT('Price')+resIcon('cr'))}${L('tsl','.crq',tT('Requirement'))}${L('tsl','.fx .ef:first-child',tBox('cr')+tT('Production'))}${L('tsl','.csp',`<div class="tys">${ty}</div>`,'.cty b')}</div>`
+   +`<div class="tcc"><div class="pcw">${cardHTML(cd,{},{full:true})}</div></div>`
+   +`<div class="tcr">${L('tsr','.ctr img',tT('Synergy'))}${L('tsr','.fx .ef:nth-child(2)',tT('Gain once'))}<div class="tlb tsr tpts">${tW('')}${tT('Points')}<small>on cards that have them</small></div></div></div>`}
+ case 8:{const rs=[['cr',''],['sa',tR(tS('='),tN(2),resIcon('cr'),tT('on'),synIc('industry'))],['re',tR(tS('='),tN(3),resIcon('cr'),tT('on'),synIc('engine'))],
+   ['se',tR(tN(8),resIcon('se'),tS('→'),tTile('forest','sm'))],['fc',tR(TGEN,tN(1),resIcon('fc'),tS('→'),tN(1),resIcon('bc'))],['bc',tR(tN(8),resIcon('bc'),tS('→'),tIcon('so'),tN('+1'))]];
+  return`<h3>Resources</h3><div class="trs">${rs.map(([k,x])=>`<div class="trc"><span class="trbig" style="--c:${RCOL[k]}">${resIcon(k)}</span><h4>${R[k]}</h4>${x}</div>`).join('')}</div>`}
+ case 9:return`<h3>Synergies</h3><div class="tsg">${Object.keys(SYN).map(k=>`<div>${synIc(k)}<b>${SYN[k].n}</b></div>`).join('')}</div><h5>Examples</h5><div class="tex">${[
+   tR(tN(3),synIc('science'),tT('played'),tS('→'),tT('unlocks a card')),tR(synIc('industry'),tT('cards'),tN('−2'),resIcon('cr')),
+   tR(tT('play'),synIc('engine'),tS('→'),efR('+',1,'re',0)),tR(tW(1),tT('per'),tN(2),synIc('science'),tT('played'))].map(x=>`<div class="tep">${x}</div>`).join('')}</div>`}
+ return''}
+function help(first){$('#set').hidden=true;TUT={p:0,first:!!first};tutShow()}
+function tutGo(p){TUT.p=Math.max(0,Math.min(TUT_PAGES.length-1,p));tutShow()}
+function tutEnd(){try{localStorage.ss_tut='1'}catch(e){}closeModal();if(TUT.first&&G&&G.phase==='pick')pickScreen()}
+function tutShow(){const p=TUT.p,m=TUT_PAGES[p],last=p===TUT_PAGES.length-1,t0=TUT_PAGES.indexOf(3);
+ const dots=TUT_MAIN.map(([n,ic],i)=>`<button class="tdot${i===m?' cur':i<m?' done':''}" onclick="tutGo(${TUT_PAGES.indexOf(i)})" aria-label="${n}"${i===m?' aria-current="step"':''}><i>${i+1}</i>${ic()}${i===m?`<span>${n}</span>`:''}</button>`).join('<span class="tdl"></span>');
+ const subs=m===3?`<div class="tsub">${TUT_TILES.map(([n,t],j)=>`<button class="tdot${t0+j===p?' cur':t0+j<p?' done':''}" onclick="tutGo(${t0+j})" aria-label="${LN[t]}"${t0+j===p?' aria-current="step"':''}>${tTile(n)}</button>`).join('')}</div>`:'';
+ modal(`<div class="tut${TUT.first?' first':''}"><div class="tuh"><h2>How to play</h2><button onclick="tutEnd()">${TUT.first?'Skip':'Close'}</button></div><div class="tdots">${dots}</div>${subs}<div class="tpg">${tutPage(p)}</div>`
+  +`<div class="tuf">${p?'<button onclick="tutGo(TUT.p-1)">← Back</button>':'<span></span>'}<span class="tct"><b class="tnum">${m+1}</b> / ${TUT_MAIN.length}</span>${last?`<button class="pri" onclick="tutEnd()">${TUT.first?'Start playing':'Close'}</button>`:'<button class="pri" onclick="tutGo(TUT.p+1)">Next →</button>'}</div></div>`);
+ if(!TUT.first)dismiss(); // opened from Settings: clicking outside closes it
+ if(p===7){requestAnimationFrame(tutLines);setTimeout(tutLines,300)}}
+/* "Reading a card": each label is moved level with the part of the card it explains, then a line is drawn from the label to that part.
+   The positions are measured from the real card on screen (getBoundingClientRect), so the lines stay right at any window size. */
+function tutLines(){const st=document.querySelector('.tcs');if(!st)return;const card=st.querySelector('.pc'),svg=st.querySelector('.tln');if(!card||!svg)return;
+ const sr=st.getBoundingClientRect(),used={l:[],r:[]};let d='';
+ st.querySelectorAll('.tlb[data-t]').forEach(el=>{const tg=card.querySelector(el.dataset.t),yt=el.dataset.y?card.querySelector(el.dataset.y):tg;if(!tg||!yt)return;
+  const s=el.classList.contains('tsl')?'l':'r',a=tg.getBoundingClientRect(),b=yt.getBoundingClientRect(),ty=b.top+b.height/2-sr.top,h=el.offsetHeight;let y=ty;
+  for(const q of used[s])if(y-h/2<q.y+q.h/2+8&&y+h/2>q.y-q.h/2-8)y=q.y+q.h/2+8+h/2; // two labels on the same side never overlap
+  used[s].push({y,h});el.style.top=y+'px';
+  const e=el.getBoundingClientRect(),x1=(s=='l'?e.right:e.left)-sr.left,x2=(s=='l'?a.left:a.right)-sr.left,xm=x1+(s=='l'?24:-24);
+  d+=`<path d="M${x1.toFixed(1)} ${y.toFixed(1)}H${xm.toFixed(1)}V${ty.toFixed(1)}H${x2.toFixed(1)}"/>`});
+ svg.setAttribute('viewBox',`0 0 ${sr.width.toFixed(1)} ${sr.height.toFixed(1)}`);svg.innerHTML=d}
+addEventListener('resize',()=>{if(document.querySelector('.tcs'))tutLines()});
 const tgh=()=>$('#hand').classList.toggle('open');
 
 /* ---------- RENDER ---------- */

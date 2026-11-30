@@ -735,3 +735,63 @@ body.lobby #cnt,body.lobby #set{z-index:60}
 .pc.hv .cds{padding-right:2.3em}
 /* effect box: the same minimum height on every card (in card units, so smaller effect text doesn't shrink it); busy cards still grow taller */
 .pc .fx,.pc.lf .fx,.pc.lf2 .fx{min-height:calc(var(--u) * 2.9)}
+/* ---------- How to play: the step-by-step tutorial (.tut) ---------- */
+.tut{width:min(1380px,97vw);height:min(900px,95vh);display:flex;flex-direction:column;gap:14px;padding:20px 26px 22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #000b;color:#e4eee6;text-align:left}
+.tuh{display:flex;align-items:center;gap:16px}.tuh h2{flex:1;font:600 28px/1 var(--serif);color:var(--bone)}
+.tdots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}.tdl{width:14px;height:2px;background:var(--line)}
+.tdot{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:#0003;color:#e4eee6;opacity:.6;font:600 14px system-ui,sans-serif}
+.tdot>i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff1f;font:700 12px system-ui,sans-serif;font-style:normal}
+.tdot.done{opacity:1;border-color:#b9de8c80}.tdot.done>i{background:#b9de8c8c;color:#14260f}
+.tdot.cur{opacity:1;border:2px solid var(--lime);background:#b9de8c33;color:var(--bone)}.tdot.cur>i{background:var(--lime);color:#14260f}
+.tdot .ts img,.tdot .ts svg{width:24px;height:24px}.tdot .ri{width:24px;height:24px;font-size:9px}.tdot .syi{width:26px;height:26px}.tdot .hvp{width:26px;height:26px;margin:0}.tdot .mcard{font-size:15px}.tdot .tti{width:34px}
+.tsub{display:flex;justify-content:center;gap:8px;margin-top:-4px}.tsub .tdot{width:66px;height:50px;padding:0;justify-content:center}.tsub .tti{width:46px}
+.tpg{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:18px 40px;border:1px solid var(--line);border-radius:14px;background:#00000029}
+.tpg h3{text-align:center;font:600 34px/1.1 var(--serif);color:var(--bone)}
+.tuf{display:flex;align-items:center;gap:16px;min-height:48px}.tuf button{height:48px;padding:0 26px;font-size:16px}.tct{flex:1;text-align:center;opacity:.75;font-weight:600}.tct .tnum{font-size:18px;color:var(--bone)}
+.trw{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}
+.tnum{font:700 24px/1 "SSNum",system-ui,sans-serif;font-synthesis:none}.tnum.on{color:var(--lime)}
+.tsy{font:700 22px/1 system-ui,sans-serif;font-style:normal;color:var(--lime)}
+.ttx{font-size:17px}
+.trw .ts img,.trw .ts svg{width:44px;height:44px}.trw .ri{width:36px;height:36px;font-size:13px}.trw .ef{font-size:22px}.trw .ef .ri,.trw .pb .ri{width:32px;height:32px}.trw .syi{width:42px;height:42px}
+.hvp.xl{width:84px;height:84px;margin:0}.hvp.xl .hvn{font-size:28px}
+.tti{display:block;width:56px}.tti.sm{width:52px}.tti.lg{width:170px}.tti.xl{width:270px}
+.tadj{width:38px;height:24px;flex:none}.tadj polygon{fill:none;stroke:var(--lime);stroke-width:2}.tadj .b{fill:#b9de8c4d}
+.tno{width:30px;height:30px;flex:none}.tno circle,.tno line{fill:none;stroke:#ef7a6a;stroke-width:2.2}
+.tgen{width:34px;height:34px;flex:none}.tgen path{fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tstar{width:20px;height:20px}.tstar polygon{fill:#e0b84a}.twarn{width:24px;height:24px;flex:none}
+/* step 1 */
+.tgl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tcd{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px;border:1px solid var(--line);border-radius:12px;background:#0000002e}
+.tcd>.ts img,.tcd>.ts svg{width:96px;height:96px}.tcd>b{font:600 18px var(--serif);color:var(--bone)}.tcd .tnum{font-size:32px}
+.tbig{font:600 30px var(--serif);color:var(--bone)}
+/* step 2 */
+.tnote{align-self:center;padding:10px 18px;border-radius:12px;border:1.5px solid #e0b84a;background:#e0b84a1f}.tnote .ttx{color:var(--bone)}
+.tend{align-self:center;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:#0000002e}
+.tga{display:grid;grid-template-columns:repeat(3,170px);column-gap:6px;padding:6px 14px;border-radius:20px 20px 26px 26px}
+/* step 3 */
+.thots{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.thot{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px;border-radius:16px;border:2px solid #e0b84a;background:linear-gradient(180deg,#e0b84a2e,#e0b84a0a);box-shadow:0 0 0 4px #e0b84a1f}
+.thh{display:flex;align-items:center;gap:8px}.thot h4{font:600 26px var(--serif);color:#e0b84a}
+.tmax{display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;border:1px solid #e0b84a88;background:#e0b84a1f}.tmax .tnum{color:#e0b84a}
+/* step 4: one page per tile */
+.ttp{display:flex;align-items:center;justify-content:center;gap:50px}
+.ttpi{display:grid;place-items:center;flex:none;width:320px;height:300px;border-radius:20px;border:1px solid var(--line);background:radial-gradient(circle at 50% 55%,#b9de8c29,#0000 70%)}
+.ttpb{display:flex;flex-direction:column;gap:16px;max-width:560px}.ttpb h4{font:600 34px var(--serif);color:var(--bone)}.ttpb p{font-size:19px;line-height:1.45}.ttpb .trw{justify-content:flex-start}
+/* step 5: a real card, with lines from each label to its part */
+.tcs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 60px;align-items:center}
+.tcl,.tcr{position:relative;align-self:stretch}
+.tcc .pcw{--u:min(28px,calc((95vh - 380px) / 14.6))}
+.tln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}.tln path{fill:none;stroke:var(--lime);stroke-width:2;stroke-linejoin:round}
+.tlb{position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:#0e1c19e6;white-space:nowrap;color:var(--bone)}
+.tlb.tsl{right:0}.tlb.tsr{left:0}.tlb .ttx{font-size:18px}.tlb .ri{width:30px;height:30px;font-size:11px}
+.tys{display:flex;flex-direction:column;gap:5px}.tys .trw{justify-content:flex-start;gap:8px}.tys .ttx{font-size:14px;color:#e4eee6}
+.tty{padding:3px 9px;border-radius:5px;background:var(--t);color:var(--x);font:700 11px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.tlb.tpts{top:auto;bottom:0;transform:none}.tpts small{font-size:13px;opacity:.7;color:#e4eee6}
+/* step 6 */
+.trs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.trc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:170px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0000002e;text-align:center}
+.trbig .ri{width:72px;height:72px;font-size:24px}.trc h4{font:600 22px var(--serif);color:var(--bone)}
+/* step 7 */
+.tsg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px}.tsg>div{display:flex;flex-direction:column;align-items:center;gap:6px}.tsg .syi{width:70px;height:70px}.tsg b{font:600 19px var(--serif);color:var(--bone)}
+.tpg h5{font:700 14px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+.tex{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tep{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0000002e}
