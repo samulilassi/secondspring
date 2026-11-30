@@ -82,18 +82,18 @@ Orchard Terraces|10|B|soil||Pse1 Pcr1 V1|Apples grow where the asphalt cracked.
 Terraformer Veterans|7|B|||Pcr1 V1|They have seen worse than this swamp.
 Scrap Metal Rush|3|E|recycling||Gsa5|Finders keepers, weighers payers.
 Mangrove Barrier|15|B|air||Lw Gse3|Roots against the rising tide.
-High Density Housing|25|B|settlement industry||Ls Pcr1 V2|Cozy is a matter of perspective.
+High Density Housing|27|B|settlement industry||Ls Pcr1 V2|Cozy is a matter of perspective.
 Atmospheric Filtration Grid|22|B|engine air||Pcr2 V2|Breathe in. Thank the machine.
 Glacier Regrowth Project|28|E|science soil||Tso Tso Lw|Slow ice, slower paperwork.
 Fusion Cell Surplus|4|E|fusioncell||Gfc6|Overstocked and slightly warm.
 Compost Network|8|A|soil||A{se2:Gbc3}|Nothing is waste if you wait long enough.
 Heavy Machinery Depot|12|B|industry engine recycling||Psa1 Pre1|Beeps loudly, moves mountains.
-Earth Day Festival|9|E|||Gcr1/t|Every tile a reason to celebrate.
+Earth Day Festival|5|E|||Gcr1/t|Every tile a reason to celebrate.
 Hydroponic Skyfarm|14|B|engine||Pse3|Lettuce, but make it vertical.
 Genetic Archive Reboot|26|B|science soil||Pse2 Tso V3|Restore from backup. Fingers crossed.
 Ghost City Rebuild|21|B|recycling settlement||Lr Ls Pcr1|Cozy is a matter of time.
 Weather Control Network|28|E|science engine air||Lw Gse5 Gbc4|Rain on request, sun on Sundays.
-The Great Greening|35|B|soil air||Tco Tso Lw V6|And then, one morning, everything was green.
+The Great Greening|35|B|soil air||Tso Lw V4|And then, one morning, everything was green.
 Salvage Yard Cranes|8|B|industry||Psa1 Gsa2|Old cranes, new purpose.
 Steel Reclamation Mill|15|B|industry||Psa2 V1|Melted down and built back up.
 Rolling Mill Restart|13|B|industry||Psa1 Pcr1|It groaned, then it rolled.
@@ -169,9 +169,9 @@ Elk Migration Route|20|B|wildlife air|co<=9|Lc V1|The herds remember the old pat
 Riverside Hamlet|18|B|settlement||Ls Pse1|Twelve houses and a ferry.
 Rail Town Revival|26|B|settlement industry||Ls Pcr2|The station clock works again.
 Solar Village|21|B|settlement power|own.p|Ls Pcr2|Every roof a power plant.
-Scavenger Outpost|15|B|settlement recycling||Ls Gsa3|Built from what was lying around.
-Science Commune|23|B|settlement science||Ls D2 V1|Peer review at the dinner table.
-Eco-Arcology|42|B|settlement engine air|co<=7|Ls Pcr3 V3|A city that breathes with the forest.
+Scavenger Outpost|19|B|settlement recycling||Ls Gsa3|Built from what was lying around.
+Science Commune|25|B|settlement science||Ls D2 V1|Peer review at the dinner table.
+Eco-Arcology|37|B|settlement engine air|co<=7|Ls Pcr3 V3|A city that breathes with the forest.
 Floating Harbor Town|25|B|settlement|we>=4|Ls Pcr2 V1|Houses that rise with the water.
 Great Smelting Complex|21|B|industry|own.p2|Psa4 V3|The biggest furnace in the valley, relit.
 Valley Reforestation Act|50|B|soil air|co<=10|Lf Lf Tso V2|Two forests, one law, a whole valley of shade.
@@ -192,13 +192,13 @@ Industrial Purchasing Office|9|A|industry||K{industry:1}|Bulk orders, bulk disco
 Foreman's Guild|12|A|industry|syn.industry>=3|W{play.industry:Gcr2}|Every new line needs a foreman.
 Robotic Welders|18|A|industry engine||A{re1:Gsa3}|Sparks without sweat.
 Smelter Co-op|11|A|industry||A{sa3:Gre2,Gcr1}|Turning scrap into something rare.
-Heavy Industry Lobby|10|A|industry|co>=7|K{industry:2} V-1|Friends in high places, smoke in the air.
+Heavy Industry Lobby|10|A|industry|co<=11|K{industry:2} V-1|Friends in high places, smoke in the air.
 Carbon Offset Exchange|7|A|industry air||W{anytrack.co:Gcr1}|Every breath of clean air pays a dividend.
 Conveyor Logistics Hub|15|A|industry engine||K{industry:1} K{engine:1}|Everything arrives on time. Eventually.
 Steelworks Union|17|A|industry|syn.industry>=4|W{play.industry:Gsa1,Gcr1}|Strong arms, stronger contracts.
 Rail Museum|10|A|industry recycling||A{sa2:tok1} VT2|Every engine restored is a visitor magnet.
 Plant Maintenance Guild|10|A|power industry||W{any.p:Gsa2}|Every new plant needs a mechanic.
-Trading Post Settlement|24|A|settlement industry||A{sa1:Gcr3} Ls|“Greed, for lack of a better word, is good.”
+Trading Post Settlement|27|A|settlement industry||A{sa1:Gcr3} Ls|“Greed, for lack of a better word, is good.”
 Autonomous Haulers|16|A|engine industry||A{re1:Gsa2,Gcr1}|They drive themselves to the scrapyard.
 Recycled Rail Network|26|A|industry engine|syn.industry>=2|A{:Gsa2} Pcr1|Old tracks, new freight.
 Tool Lending Depot|9|A|industry||A{cr1:Gsa1} Gsa2|Return it by Friday, please.
@@ -263,7 +263,7 @@ Volunteer Weekend|11|E|||Lf Gcr1|Bring gloves and a shovel.
 Scrap Drive|4|E|recycling industry||Gsa4|Everyone brings one broken thing.
 Demolition Day|7|E|recycling||Lr Gcr2|Stand back and cover your ears.
 Bridge Salvage Teams|9|E|recycling engine||Lr Gre2|Steel cables hold more than bridges.
-Factory Fire Sale|6|E|industry||Gsa3 Gcr3|Everything must go, including the doors.
+Factory Fire Sale|5|E|industry||Gsa2|Everything must go, including the doors.
 Overtime Push|5|E|industry||Gsa2 D1|Just one more shift.
 Rare Earth Strike|8|E|engine||Gre4|A seam of neodymium in the old quarry.
 Prototype Unveiling|12|E|engine science||Gre2 D2|It sparked, but in a good way.
@@ -277,14 +277,14 @@ Salvage Rights Auction|5|E|recycling||Qsa3 Gcr2|The highest bidder takes the scr
 Leftover Warhead|8|E|||Lx Gsa3|Some things the old world left behind should have stayed buried.
 Scrap Compost Digesters|9|A|recycling soil||A{sa3:Gbc3}|Rust, worms and a lot of patience.
 Scrap-for-Seeds Market|8|A|industry||A{sa3:Gse3}|Two bolts for a bag of beans.
-Rubble Haulers|12|A|industry recycling||A{sa4:Lr}|First the rubble, then the garden.
+Rubble Haulers|9|A|industry recycling||A{sa2:Lr}|First the rubble, then the garden.
 Lynx Reintroduction|17|B|wildlife air||Lc V1|Quiet paws in the new pines.
 Beaver Dam Return|14|B|wildlife soil||Lw Pbc1|The best engineers never went to school.
 Wildlife Census|5|E|wildlife science||D2 Gse1|Count the tracks, then count again.
 Hydro Turbine Refit|12|B|power||Pfc1 Pcr1|Old turbine, new bearings.
 Grid Tie-In Contract|6|E|power||Gfc3 Gcr2|Plug in, pay up.
 Pylon Restringers|10|B|power||Pfc1 D1|Up the pole, along the wire.
-Fusion Kiln Annex|13|B|fusioncell soil||Pfc1 Pbc1|The kiln never cools.
+Fusion Kiln Annex|13|B|fusioncell soil||Pfc1 Pbc2|The kiln never cools.
 Ash Fertiliser Trade|9|A|soil||A{bc3:Gse3}|Grey ash, green shoots.
 Terra Preta Beds|16|B|soil|so>=3|Tso Pbc1|Black earth, made by hand.
 Leaf Litter Collective|11|B|soil recycling||Pbc1 Gbc3|Every autumn is a harvest.
@@ -294,14 +294,14 @@ Fusion Data Center|13|A|fusioncell science||A{fc5:D3}|Every answer costs a littl
 Battery Bank|10|A|fusioncell power||Hfc|Charged today, spent whenever.
 Fusion Overload|7|E|fusioncell power||Mfc3 Pfc-1|Red lights, full power, no regrets.
 Plasma Grow Lamps|11|A|fusioncell soil||A{fc3:Gse4}|Midnight sun for midnight seedlings.
-Peat Carbon Bank|10|A|soil||A{bc3:tok1} VT1|Carbon goes in and never comes out.
+Peat Carbon Bank|12|A|soil||A{bc5:tok1} VT1|Carbon goes in and never comes out.
 Controlled Burn|4|E|soil|own.f|Uf Gbc6 V1|Fire, but on purpose.
 Compost Heap|8|A|soil||A{:Y2bc3}|Yesterday's plans, tomorrow's soil.
 Mycelium Web|9|A|soil||W{anytrack.so:Gse2}|Underground, everyone is connected.
 Grid Authority|16|B|power||VS2{p:1}|Every plant reports to the same desk.
 Fusion Research Supercomputer|24|B|science power|own.p|D4 V2|It thinks faster than it cools.
 Heated Greenhouse Domes|18|B|soil power|own.p|Pse3 Tso|Tomatoes in winter, courtesy of the reactor.
-Fusion Suburb|24|B|settlement power|own.p2|Lz|Quiet streets, humming walls.
+Fusion Suburb|24|B|settlement power|own.p2|Lz V1|Quiet streets, humming walls.
 Hydro Cascade Dam|18|B|power||Lw Pfc2|Every step of the river turns a turbine.
 Rain Garden Network|8|B|soil||Lw|Every gutter leads to a garden.
 Flooded Quarry|10|E|recycling||Lw Gsa1|The pit filled up and the frogs moved in.
@@ -646,7 +646,7 @@ function needName(){if(NAMELOCK)return true;nameUI('Lock in your name first, the
 function setNb(n){NB=n;document.querySelectorAll('#nbseg button').forEach(b=>b.classList.toggle('on',+b.dataset.n==n))}
 const BRAND=`${LOGO.replace('width="40" height="40"','width="56" height="56"')}<div><h1>Second Spring</h1><small>The returning world</small></div>`;
 function lobby(){netStop();G=null;BOARD=null;document.body.className='lobby';closeModal();$('#set').hidden=true;$('#lob').hidden=false;
- $('#lob').innerHTML=`<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"><small>The returning world</small></div>
+ $('#lob').innerHTML=`<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"></div>
  <div class="rowl"><span>Your name</span><div class="nlk"><input class="nin" id="pname" maxlength="16" placeholder="Player" aria-label="Your name" value="${esc(NAME)}" oninput="setName(this.value)" onkeydown="if(event.key=='Enter')lockName()"><button id="nlb" onclick="lockName()">Lock in</button></div></div><p id="nhint" class="nhint"></p>
  <div class="rowl"><span>Rival bots</span><div class="segb" id="nbseg">${[1,2,3].map(n=>`<button data-n="${n}" onclick="setNb(${n})">${n}</button>`).join('')}</div></div>
  <div class="modes"><section><h2>Solo</h2><p>Restore the world on your own against bot corporations.</p><button class="pri" onclick="start(NB,'SOLO')">Play solo</button></section>

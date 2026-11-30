@@ -812,3 +812,4 @@ body.lobby #cnt,body.lobby #set{z-index:60}
 .ga .tn,.ga .gag,
 .corp-card .start-line,.corp-card .effect-line,
 .pc .fx .tx{font-family:var(--ui2)}
+#set,#lob .lobp,#lob input{font-family:var(--ui2)}
