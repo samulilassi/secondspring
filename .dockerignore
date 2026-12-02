@@ -9,6 +9,7 @@ server.py
 dockerignore
 Dockerfile*
 .dockerignore
+.env
 compose.yaml
 nginx.conf
 Thumbs.db
