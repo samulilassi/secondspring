@@ -383,9 +383,10 @@ const canPlay=(p,cd)=>reqOk(p,cd)&&cd.f.every(t=>t[0]=='L'?valid(t[1],p).length>
 const TR0=10; // everyone starts with this terraform rating; only TR gained above it scores victory points
 const score=p=>p.tr-TR0+p.vp+cardVP(p)+G.cells.reduce((s,c)=>c.o===p.i?s+(c.t=='s'?nb(c).filter(n=>n.t=='f'||n.t=='w').length+(c.pb?2*nb(c).filter(n=>n.t=='p').length:0):c.t=='c'?nb(c).filter(n=>n.t=='f'||n.t=='w').length:0):s,0);
 const over=()=>G.t.co==0&&G.t.so>=14&&G.t.we>=9;
-const log=s=>{G.log.unshift(s);G.log.length=Math.min(G.log.length,3)};
+const log=s=>{G.log.unshift(s);G.log.length=Math.min(G.log.length,4)};
 /* a card name in "The returning world": coloured and clickable; the click shows the card big until you click again */
-const clink=id=>`<span class="lgc" onclick="logCard(${id})">${esc(CARDS[id].n)}</span>`;
+const PRICY=35; // cards whose printed cost is this or more show their name in lilac in "The returning world"
+const clink=id=>`<span class="lgc${CARDS[id].c>=PRICY?' pricy':''}" onclick="logCard(${id})">${esc(CARDS[id].n)}</span>`;
 function logCard(id){const cd=CARDS[id];if(!cd||!G)return;document.querySelector('.lgv')?.remove();const el=document.createElement('div');el.className='lgv';el.title='Click to close';
  el.innerHTML=`<div class="pcw">${cardHTML(cd,G.ps[ME]||{c:{n:''}},{full:1})}</div>`;el.onclick=()=>el.remove();document.body.append(el)}
 /* game-end points printed on cards: VS{syn.science:2} = 1 per 2 Science cards played, VS{f:3} = 1 per 3 Forests owned, VT2 = 1 per 2 tokens on the card */
