@@ -1,0 +1,3 @@
+# Used only when building Dockerfile.server: ignore everything except server.py
+*
+!server.py

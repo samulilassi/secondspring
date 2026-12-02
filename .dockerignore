@@ -1,0 +1,15 @@
+# Files Docker leaves out of the web image (everything else = the game)
+.git
+.gitignore
+.claude
+.vscode
+node_modules
+*.md
+server.py
+dockerignore
+Dockerfile*
+.dockerignore
+compose.yaml
+nginx.conf
+Thumbs.db
+desktop.ini

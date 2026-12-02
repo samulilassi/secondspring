@@ -17,7 +17,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
-HOST = "127.0.0.1"          # only this PC can reach the server directly; Funnel forwards visitors to it
+HOST = os.environ.get("HOST", "127.0.0.1")  # 127.0.0.1 = only this PC (py server.py); Docker sets HOST=0.0.0.0
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
