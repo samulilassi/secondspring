@@ -74,15 +74,22 @@ Beyond this game, Samuli wants to **learn to code and understand how software wo
 | `index.html` | Page shell, loads `style.css` and `game.js` |
 | `style.css` | All styling |
 | `game.js` | All game logic, card list, rendering, bots, online client |
-| `server.py` | Small Python server: serves the files + online lobbies (standard library only) |
+| `server.py` | Small Python server: serves the files + online lobbies (standard library only). Listens on `HOST` from the environment (default `127.0.0.1`; Docker sets `0.0.0.0`) |
 | `cards/` | Card pictures, named `<card-name-in-kebab-case>.png`, about 560×420 px. Missing pictures fall back to a scene background |
 | `corps/` | Corporation logos (`<name>.png`) and text-free icons (`<name>-icon.png`) |
 | `tile-art/`, `tile-art/props/` | Board tile pictures (about 160 px wide) and the clay ground texture |
 | `ui/` | Interface art; `ui/syn/<key>.svg` = synergy symbols; `ui/card-bg-*.jpg` = card scene backgrounds |
 | `resources/` | Resource icons |
 | `background.jpg` | Page background (`background.png` is the larger original, not used by the game) |
+| `Dockerfile` | Web image: `nginx:alpine` + a copy of the game files |
+| `.dockerignore` | What the web image leaves out (`.git`, `.claude`, `*.md`, `server.py`, Docker/config files, `.env`) |
+| `Dockerfile.server` + `Dockerfile.server.dockerignore` | Lobby image: `python:3-alpine` + only `server.py` |
+| `nginx.conf` | nginx settings: serves the game, sends `/api/` to the lobby container, blocks hidden files, `Cache-Control: no-cache` |
+| `compose.yaml` | Starts `web` (nginx) + `lobby` (server.py) together. Web port = `${WEB_PORT:-8080}` |
+| `compose.prod.yaml` | Cloud server only: adds `caddy` (HTTPS on 80/443) and removes web's public port |
+| `Caddyfile` | Caddy settings: `{$DOMAIN}` → `web:80`, `www` redirects to the main domain, automatic Let's Encrypt certificates |
 
-Keep pictures small: about 2× the size they appear on screen. Friends load everything over the owner's home upload.
+Keep pictures small: about 2× the size they appear on screen. Friends load everything from a small cloud server (1 GB memory, 10 GB disk).
 
 ## Game facts (current)
 
@@ -106,9 +113,43 @@ Keep pictures small: about 2× the size they appear on screen. Friends load ever
 ## Running and testing
 
 - **Local:** VS Code Live Server on `index.html`, or `py server.py` in this folder → http://localhost:8000
-- **Online with friends:**
-  1. `robocopy C:\programming\SecondSpring C:\SecondSpringPublic /MIR /XD .git designs /XF CLAUDE.md`
-  2. In `C:\SecondSpringPublic`: `py server.py`
-  3. In a second window: `tailscale funnel 8000` and share the `https://….ts.net` link
+- **Local Docker test (same setup as the live site):** `docker compose up -d --build` → http://localhost:8080
+- **Online with friends:** the game is live at **https://secondspring.fi** (see *Hosting* below).
+  The old robocopy + `C:\SecondSpringPublic` + Tailscale Funnel setup is retired.
 - After changing game logic, test a full game (solo with bots) and check the browser console (F12) for errors.
 - `server.py` must never serve `.py` files or hidden folders, and keeps its limits (40 rooms, 4 players, 1 MB requests).
+
+## Hosting (Docker + Google Cloud)
+
+The live game runs in Docker on a Google Cloud VM. Same Compose files on the PC and the server.
+
+```
+Visitor ─HTTPS─► caddy (:80/:443, certificates) ─► web: nginx (:80, game files) ─/api/─► lobby: server.py (:8000)
+```
+
+- **Server:** Compute Engine VM `secondspring`, project `second-spring`, region `europe-north1` (Finland), e2-micro,
+  Debian, static IP `34.88.151.199` (`secondspring-ip`). Repo cloned at `~/secondspring`.
+- **Domain:** `secondspring.fi` (registrar Zoner). DNS: two A records (main domain and `www`) → `34.88.151.199`.
+  Domain paid until 02.12.2027.
+- **Server-only `.env`** (never committed): `COMPOSE_FILE=compose.yaml:compose.prod.yaml` and `DOMAIN=secondspring.fi`.
+- **Cost:** runs on the Google Cloud free trial credit (90 days). Around day 80, decide: pay for the Finland VM,
+  or move to a free-tier US e2-micro (new VM → `git clone` → write `.env` → `docker compose up -d --build` → change the A records).
+
+### Publishing a new version
+1. PC: develop with Live Server; optionally test with Docker on http://localhost:8080.
+2. PC: `git status` → `git add <files>` → `git commit` → `git push` (Samuli does this himself).
+3. Server (SSH): `cd ~/secondspring` → `git pull` → `docker compose up -d --build`.
+4. Compose only replaces containers whose image changed. Game-file changes restart `web` only (a few seconds; lobbies survive).
+   If `server.py` changed, `lobby` restarts too and **lobbies in progress end** (they live in memory): publish those when nobody plays.
+
+### Monitoring
+- Logs: `docker compose logs -f --tail 50 web | grep -v "/api/room"` (hides the lobby polling). The visitor's real IP is
+  the last field (`X-Forwarded-For` from Caddy). Errors: `grep '" 404 '`, `grep '" 50[0-9] '`. A 502 means the lobby container is down.
+- Health: `docker stats`, `free -h`, `df -h /`. Google Cloud: the VM's Observability tab; an uptime check can email when the site is down.
+
+### Hosting rules
+- Only Caddy has public ports on the server. Never add `ports:` to `lobby`.
+- Anything new in the game folder that players must **not** download goes into `.dockerignore`.
+- Keep `server.py` reading `HOST` from the environment; in Docker it must listen on `0.0.0.0`.
+- File names are case-sensitive in Docker/Linux (`Forest.png` ≠ `forest.png`), unlike Windows and Live Server.
+- Not done yet: log rotation in `compose.yaml` (Docker logs grow without limit).
