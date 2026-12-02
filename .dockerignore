@@ -11,6 +11,8 @@ Dockerfile*
 .dockerignore
 .env
 compose.yaml
+compose.prod.yaml
+Caddyfile
 nginx.conf
 Thumbs.db
 desktop.ini
