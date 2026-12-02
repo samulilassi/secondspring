@@ -672,11 +672,12 @@ function seatSave(r){const v=JSON.stringify({token:r.token,seat:r.seat});try{ses
 function seatLoad(c){try{return JSON.parse(sessionStorage['ss_room_'+c]||localStorage['ss_room_'+c]||'null')}catch(e){return null}}
 function seatForget(c){try{delete sessionStorage['ss_room_'+c];delete localStorage['ss_room_'+c]}catch(e){}}
 async function rejoin(c){if(!c)return;const s=seatLoad(c);
- if(!s||!s.token){$('#jc').value=c;$('#lm').innerHTML=`<small>${NAMELOCK?'Press <b>Join</b> to enter lobby '+c+'.':'Lock in your name, then press <b>Join</b> to enter lobby '+c+'.'}</small>`;return} // someone shared the link: the code is filled in
+ if(!s||!s.token){try{await api(`room?code=${c}&token=`)}catch(e){if(e.status===404)return} // ask the server first: 404 = that lobby is gone, so just show the homepage (lobby() already changed the address to /). 403 = it exists, you're just not in it yet
+  $('#jc').value=c;$('#lm').innerHTML=`<small>${NAMELOCK?'Press <b>Join</b> to enter lobby '+c+'.':'Lock in your name, then press <b>Join</b> to enter lobby '+c+'.'}</small>`;return} // someone shared the link: the code is filled in
  JOINING=true;$('#lm').innerHTML='<small>Rejoining…</small>';
  try{const r=await api(`room?code=${c}&token=${encodeURIComponent(s.token)}&v=999999999`); // a huge v = "don't send the game yet", the normal poll fetches it
   netStart({code:c,token:s.token,seat:s.seat,players:r.players,bots:r.bots});if(r.status!=='open')$('#lm').innerHTML='<small>Rejoining the game…</small>'}
- catch(e){if(e.status===404||e.status===403){seatForget(c);$('#lm').innerHTML='<small>That lobby has closed.</small>'}else $('#lm').innerHTML=`<small>${NOSRV}</small>`}
+ catch(e){if(e.status===404){seatForget(c);$('#lm').innerHTML=''}else if(e.status===403){seatForget(c);$('#lm').innerHTML='<small>That lobby has closed.</small>'}else $('#lm').innerHTML=`<small>${NOSRV}</small>`}
  finally{JOINING=false}}
 function netStart(r){netStop();seatSave(r);roomUrl(r.code);NET={code:r.code,token:r.token,seat:r.seat,v:0,status:'open',players:r.players||[],bots:r.bots||0,q:Promise.resolve(),busy:0,last:'',timer:0};ME=r.seat;lobbyRoom();NET.timer=setTimeout(poll,600)}
 function netStop(){if(NET)clearTimeout(NET.timer);NET=null;ME=0}
