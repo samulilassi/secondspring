@@ -814,3 +814,61 @@ body.lobby #cnt,body.lobby #set{z-index:60}
 .corp-card .start-line,.corp-card .effect-line,
 .pc .fx .tx{font-family:var(--ui2)}
 #set,#lob .lobp,#lob input{font-family:var(--ui2)}
+/* ================= TABLET ONLY =================
+   Every rule below starts with html.tablet. game.js adds that class only on touch tablets (or with ?tablet in the address),
+   so on a computer none of these rules apply and the game looks exactly as before. */
+/* full height without the browser's address bar (100vh is too tall on iPad Safari) */
+html.tablet body,html.tablet #app>#stage{height:100dvh}
+html.tablet #bd{width:calc(min(var(--board-w,56vw),calc((100dvh - 340px)*1.833)) * 1.1)} /* board 10% bigger than the computer formula */
+/* a quick double tap never zooms the page; no grey flash on tap; no long-press menu on cards */
+html.tablet{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.tablet #hand,html.tablet #tab{-webkit-touch-callout:none}
+/* smaller HUD so the pieces stop overlapping. zoom shrinks an element and everything inside it, and also the space it takes.
+   zoom also shrinks the distance from the screen edge, so some pieces get it back with calc(<distance> / <zoom>) */
+html.tablet #logo{zoom:.8}
+html.tablet #corps{zoom:.667;top:calc(64px / .667)}
+html.tablet #top{zoom:.85}
+html.tablet #cnt{zoom:.85}
+html.tablet #res{zoom:.67;bottom:calc(34px / .67)}
+html.tablet #gen{zoom:.7;flex-direction:column;align-items:center;bottom:calc(22px / .7)}
+html.tablet #deck,html.tablet #played{zoom:.78;bottom:calc(24px / .78)}
+html.tablet #tab{zoom:.85;top:calc(172px / .85);right:calc(16px / .85);transform:none}
+/* no hover on touch: the hand opens only from its header, and touched cards don't jump up */
+html.tablet #hand:hover:not(.open){transform:translate(-50%,calc(100% - 28px))}
+html.tablet .cs .pcw:hover .pc{transform:translateY(var(--y,0)) rotate(var(--r,0deg));box-shadow:0 2px 6px #0007}
+html.tablet .stkw:has(.hit:hover) .pc{transform:none;box-shadow:0 2px 6px #0007}
+/* Sort button in the hand header (replaces right click) */
+html.tablet #hand .hsort{position:absolute;top:1px;left:calc(50% + 80px);padding:3px 14px;font-size:11px;border-radius:999px;text-align:center}
+/* the big card window that opens when you tap a card */
+html.tablet .look{display:grid;gap:14px;justify-items:center;padding:20px 24px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px #000a}
+html.tablet .look .pcw{--u:26px}
+html.tablet .look .lkb{display:flex;gap:10px}
+html.tablet .look .lkb button{min-height:44px;min-width:130px;text-align:center}
+/* the whole hand reacts to swipes, so the browser must not scroll or zoom on it */
+html.tablet #hand{touch-action:none}
+/* your corporation card under the player panels. zoom 1.5 cancels the panels' zoom (.667 × 1.5 = 1), so fitCorp() in game.js sizes it in real pixels */
+html.tablet #mycorp{zoom:1.5}
+/* "The returning world" log sits on the right, at the top, without touching the tracks bar.
+   Your Active cards (#tab above) start below it instead of in the middle of the screen */
+html.tablet #sec{top:14px;right:64px;width:calc(50vw - 312px);min-width:0;max-width:280px} /* top of the screen, between the tracks bar and the gear */
+/* card choice: 5 cards per row, sized so both rows fit on the screen without scrolling.
+   --rows is 2 when there are 6 or more cards (the start-of-game choice of 10), otherwise 1 */
+html.tablet .drf{--rows:1;width:96vw;max-height:96dvh;padding:14px 18px;gap:8px}
+html.tablet .drf:has(.pcg .pcw:nth-child(6)){--rows:2}
+html.tablet .drf h2{font-size:20px}
+html.tablet .drf .pcg{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;gap:10px;padding:2px 0}
+html.tablet .drf .pcg .pcw{--u:min(calc((96vw - 36px - 40px - 16px) / 50),calc((96dvh - 150px - (var(--rows) - 1) * 10px) / var(--rows) / 14.6))}
+
+/* ================= AUTO SCALE (computers only) =================
+   html:not(.tablet) = every device that is NOT a tablet. --ui is the scale from uiScale() in game.js (1 on a 1920×1080 window).
+   zoom also scales vw units, so pieces that use vw divide by var(--ui) to keep the same width on screen. */
+html:not(.tablet) :is(#logo,#top,#corps,#cnt,#set,#ask,#sec,#tab,#deck,#played,#res,#gen,#hand,#foot1,#foot2,.lobp){zoom:var(--ui,1)}
+html:not(.tablet) #sec{width:calc(50vw / var(--ui,1) - 506px)}
+html:not(.tablet) #hand{max-width:calc(94vw / var(--ui,1))}
+html:not(.tablet) .lobp{width:min(560px,92vw / var(--ui,1))}
+/* the board keeps 56% of the window width; the space it leaves for the HUD (340px) grows and shrinks with the HUD */
+html:not(.tablet) #bd{width:min(var(--board-w,56vw),calc((100vh - 340px * var(--ui,1))*1.833))}
+/* TABLET: lobby hint to turn the tablet sideways; when the tablet is upright it turns lime and rocks */
+html.tablet .rot{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;opacity:.85}
+@keyframes rotHint{0%,30%{transform:rotate(0)}60%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){html.tablet .rot{color:var(--lime);opacity:1}html.tablet .rot svg{animation:rotHint 2.4s ease-in-out infinite}}

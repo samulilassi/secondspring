@@ -1,5 +1,17 @@
 // SECOND SPRING - local demo (no server). Open with VS Code "Live Server".
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+/* TABLET: true on touch devices whose main input is a finger (tablets). Add ?tablet to the address to try it on a computer.
+   It puts the class "tablet" on <html>; every tablet-only style in style.css starts with html.tablet, so computers never use them */
+const TABLET=matchMedia('(hover: none) and (pointer: coarse)').matches||/[?&]tablet\b/.test(location.search);
+if(TABLET)document.documentElement.classList.add('tablet');
+/* AUTO SCALE (computers only): the HUD grows and shrinks with the window. UIS = 1 on a full-screen 1920×1080 window, so that size looks
+   exactly as before; a smaller window shrinks it (down to 0.7), a bigger one grows it (up to 1.5). Tablets keep their own sizes (UIS stays 1).
+   style.css reads the number as var(--ui). */
+const UI_REF_W=1920,UI_REF_H=900;let UIS=1;
+function uiScale(){UIS=TABLET?1:Math.max(.7,Math.min(1.5,innerWidth/UI_REF_W,innerHeight/UI_REF_H));document.documentElement.style.setProperty('--ui',UIS)}
+uiScale();
+let UIRAF=0;addEventListener('resize',()=>{cancelAnimationFrame(UIRAF);UIRAF=requestAnimationFrame(()=>{uiScale();renderUI()})}); // a new window size redraws the HUD at the new scale
+const SORTHINT=TABLET?'tap Sort to change':'right click to change'; // tablets have no right click, so they get a Sort button
 const R={cr:'Credits',sa:'Salvage',re:'Rare mineral',se:'Seeds',fc:'Fusion Cells',bc:'Biochar'};
 const LN={f:'Forest',w:'Wetland',s:'Settlement',p:'Fusion Plant',c:'Wildlife Corridor',r:'Clear a Ruin',x:'Ruin',u:'Remove your Forest',z:'Fusion Suburb Settlement'};
 const PC=['#4be07a','#ef5a52','#f0c63c','#4f8cff'];
@@ -556,7 +568,7 @@ function autoKeep(){const p=G&&G.ps[ME];if(!PRE||!p||!myTurn()||!p.draft||!p.dra
  keepDraft(p,ids);if(document.querySelector('#modal:not([hidden]) .drf'))closeModal();deckAnim(ids.length)}
 function drKeep(){const p=G.ps[ME];if(!p.draft)return;const need=Math.min(p.keep||3,p.draft.length);if(DSEL.length>need||DSEL.length<need&&!skipOk(p))return;
  if(!myTurn()){PRE={k:G.code||'solo',gen:G.gen,ids:[...DSEL]};DSEL=[];closeModal();return}const k=DSEL.length;keepDraft(p,DSEL);DSEL=[];closeModal();deckAnim(k);render()}
-function uiPlay(i,el){if(busy())return;const p=G.ps[ME],cd=CARDS[p.hand[i]];if(!canPlay(p,cd))return sfx('err');
+function uiPlay(i,el,ok){if(TABLET&&!ok)return cardLook(i,el);if(busy())return;const p=G.ps[ME],cd=CARDS[p.hand[i]];if(!canPlay(p,cd))return sfx('err');
  if(cost(p,cd)>0&&payWays(p,cd).some(w=>p.res[w.r]>0)){PAY={i,el,plan:payPlan(p,cd).u};return payUI()} // you can pay with Salvage / Rare minerals: confirm how
  UNDO=null;if(el)playAnim(el);play(p,i);adv()}
 /* payment window: shows what the card costs and lets you change how many Salvage / Rare minerals (or Seeds) to use; Credits pay the rest */
@@ -603,8 +615,15 @@ function layoutFix(p){const k=layKey(); // keeps the saved layout in step with t
 function handOrder(p){const ix=p.hand.map((_,i)=>i),ty={B:0,A:1,E:2};
  if(HSORT==3&&LAY)return LAY.h.map(id=>p.hand.indexOf(id)).filter(i=>i>=0);
  if(HSORT==1)ix.sort((a,b)=>CARDS[p.hand[a]].c-CARDS[p.hand[b]].c||a-b);else if(HSORT==2)ix.sort((a,b)=>ty[CARDS[p.hand[a]].y]-ty[CARDS[p.hand[b]].y]||CARDS[p.hand[a]].c-CARDS[p.hand[b]].c||a-b);return ix}
-function cycleSort(e){e.preventDefault();HSORT=(HSORT+1)%4;renderUI();const h=$('#hand .hh');if(h)h.textContent=`Sorted by ${HSORTS[HSORT]} · right click to change`}
-function uiAct(id){if(busy())return;UNDO=null;act(G.ps[ME],id);render()}
+function cycleSort(e){e.preventDefault();HSORT=(HSORT+1)%4;renderUI();const h=$('#hand .hh');if(h)h.textContent=`Sorted by ${HSORTS[HSORT]} · ${SORTHINT}`}
+/* TABLET: a tap opens the card big with a button, so a touch never plays a card or uses an action by accident. On a computer a click still plays it at once */
+let LOOK=null;
+function cardLook(i,el){const p=G.ps[ME],id=p.hand[i],cd=CARDS[id];if(!cd)return;LOOK={id,el};const ok=!busy()&&canPlay(p,cd);
+ modal(`<div class="look"><div class="pcw">${cardHTML(cd,p)}</div><div class="lkb"><button onclick="LOOK=null;closeModal()">Close</button><button class="pri" ${ok?'':'disabled'} onclick="lookPlay()">${ok?'Play card':'Can\'t play now'}</button></div></div>`);dismiss()}
+function lookPlay(){if(!LOOK)return;const{id,el}=LOOK,i=G.ps[ME].hand.indexOf(id);LOOK=null;closeModal();if(i>=0)uiPlay(i,el&&el.isConnected?el:null,1)}
+function actLook(id){const p=G.ps[ME],cd=CARDS[id];if(!cd)return;const ok=!!aparse(id)&&!p.used.includes(id)&&!busy()&&canAct(p,id);
+ modal(`<div class="look"><div class="pcw">${cardHTML(cd,p,{used:p.used.includes(id),tok:p.tok[id]})}</div><div class="lkb"><button onclick="closeModal()">Close</button><button class="pri" ${ok?'':'disabled'} onclick="closeModal();uiAct(${id},1)">${ok?'Use action':'Can\'t use now'}</button></div></div>`);dismiss()}
+function uiAct(id,ok){if(TABLET&&!ok)return actLook(id);if(busy())return;UNDO=null;act(G.ps[ME],id);render()}
 function std(k){if(busy())return;const p=G.ps[ME];if(STD[k].ok(p)){const snap=ser();STD[k].go(p);UNDO=G.pend.length?snap:null;adv()}else sfx('err')}
 /* Undo a standard project until its tile is placed */
 function undo(){if(!UNDO||!myTurn())return;G=hydrate(UNDO);UNDO=null;G.cells.forEach(drawCell);render()}
@@ -646,8 +665,10 @@ function lockName(){if(NAMELOCK){if(NET){nameUI();$('#nhint').innerHTML='Leave t
 function needName(){if(NAMELOCK)return true;nameUI('Lock in your name first, then host or join.');$('#pname').focus();return false}
 function setNb(n){NB=n;document.querySelectorAll('#nbseg button').forEach(b=>b.classList.toggle('on',+b.dataset.n==n))}
 const BRAND=`${LOGO.replace('width="40" height="40"','width="56" height="56"')}<div><h1>Second Spring</h1><small>The returning world</small></div>`;
+/* TABLET: "turn your tablet sideways" icon in the lobby. It is highlighted and moves when the tablet is held upright (see style.css) */
+const ROTATE_HINT=`<div class="rot"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="9" width="18" height="30" rx="3"/><path d="M19 34h4"/><path d="M35 12a16 16 0 0 1 5 17"/><path d="M40 29l-5.5-2.5M40 29l2-5.5"/></svg><span>Turn your tablet sideways for the best view</span></div>`;
 function lobby(){netStop();G=null;BOARD=null;document.body.className='lobby';closeModal();$('#set').hidden=true;$('#lob').hidden=false;
- $('#lob').innerHTML=`<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"></div>
+ $('#lob').innerHTML=`<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"></div>${TABLET?ROTATE_HINT:''}
  <div class="rowl"><span>Your name</span><div class="nlk"><input class="nin" id="pname" maxlength="16" placeholder="Player" aria-label="Your name" value="${esc(NAME)}" oninput="setName(this.value)" onkeydown="if(event.key=='Enter')lockName()"><button id="nlb" onclick="lockName()">Lock in</button></div></div><p id="nhint" class="nhint"></p>
  <div class="rowl"><span>Rival bots</span><div class="segb" id="nbseg">${[1,2,3].map(n=>`<button data-n="${n}" onclick="setNb(${n})">${n}</button>`).join('')}</div></div>
  <div class="modes"><section><h2>Solo</h2><p>Restore the world on your own against bot corporations.</p><button class="pri" onclick="start(NB,'SOLO')">Play solo</button></section>
@@ -956,10 +977,13 @@ function stdLabel(l){const m=l.match(/^(\d+) (\w+) → (.*)$/);if(!m||!STDRES[m[
 /* size of your Active cards: the 2 deck columns (+10 px gap) fill the space between the board's hexes and the right edge,
    but never smaller than before (13.8) and never taller than one row (h). 84 = the right margin of #tab, 24 = gap to the board.
    #cells = the drawn hexes (the #bd box is wider than the hexes, so it would waste space) */
-function tabU(h){const bd=($('#cells')||$('#bd')).getBoundingClientRect(),free=innerWidth-84-24-bd.right;
- return Math.max(13.8,Math.min(22,(free-10)/20,h/14.6))}
+function tabU(h){const bd=($('#cells')||$('#bd')).getBoundingClientRect(),free=(innerWidth-bd.right)/UIS-84-24; // /UIS: the Active cards are zoomed by the auto scale
+ const u=Math.max(TABMIN,Math.min(22,(free-10)/20,h/14.6));if(!TABLET)return u;
+ const tf=(innerWidth-16-8-bd.right)/.85; // TABLET: the real free width (Active cards sit 16px from the right edge and have zoom .85)
+ return Math.max(TABMIN,Math.min(u*1.2,(tf-10)/20))} // TABLET: 20% bigger than before, if they fit
+const TABMIN=TABLET?9:13.8; // TABLET: Active cards may get smaller on a tablet (tap one to see it big)
 function tabFits(){const t=$('#tab').getBoundingClientRect(),g=$('#gen').getBoundingClientRect(),l=$('#log').getBoundingClientRect();
- return!t.height||(t.bottom<=g.top-8&&t.top>=l.bottom+8)}
+ return!t.height||(t.bottom<=g.top-8&&t.top>=l.bottom+8&&t.left>=($('#cells')||$('#bd')).getBoundingClientRect().right+8)} // also stay clear of the board
 function render(){autoKeep();renderUI();share();oppPlays()}
 function renderUI(){if(!G||G.phase!=='play'||!G.ps.length)return;const p=G.ps[ME],b=busy();
  const sgm=(n,t)=>Array.from({length:t},(_,i)=>`<i class="${i<n?'on':i==n?'nxt':''}"></i>`).join(''),
@@ -1001,23 +1025,26 @@ function renderUI(){if(!G||G.phase!=='play'||!G.ps.length)return;const p=G.ps[ME
  if(p0&&p0.dc&&myTurn()&&document.querySelector('#modal').hidden)compostUI(); // Compost Heap opens its card picker
  if(G.cur===ME&&LASTCUR!==undefined&&LASTCUR!==ME&&myTurn())sfx('turn');LASTCUR=G.cur;
  /* your Active cards: 4 decks in a 2×2 square; each deck stacks like the old single pile (top card first). Order comes from LAY */
- layoutFix(p);const AH=(Math.max(300,innerHeight-380)-10)/2, // 2 rows of decks share the height the old pile had
+ layoutFix(p);const AH=(Math.max(300,innerHeight/UIS-380)-10)/2, // 2 rows of decks share the height the old pile had
  drawTab=TU=>{const CW=Math.round(TU*10),SH2=TU*14.6, // TU = card size unit
  deck=(acts,n)=>{const k=acts.length,off=k>1?Math.max(40,Math.min(84,(AH-SH2)/(k-1))):0;
   return`<div class="stk${k?'':' empty'}" data-deck="${n}" data-off="${Math.round(off)}" style="width:${CW}px;height:${Math.round(SH2+(k?k-1:0)*off)}px">${acts.map((id,j)=>{const cd=CARDS[id],ha=!!aparse(id),used=ha&&p.used.includes(id),dis=!ha||used||b||!canAct(p,id);return`<div class="stkw" data-id="${id}" style="--u:${TU}px;top:${Math.round(j*off)}px;z-index:${k-j};--off:${Math.round(off)}px">${cardHTML(cd,p,{used,no:ha&&dis&&!used,tok:p.tok[id]})}<button class="hit${j?'':' full'}" ${dis?'disabled':''} onclick="uiAct(${id})" title="${cd.n}"></button></div>`}).join('')}</div>`};
  $('#tab').innerHTML=LAY.d.some(d=>d.length)?`<div class="decks" style="--tw:${CW}px">${LAY.d.map(deck).join('')}</div>`:''};
  /* start as big as the free space right of the board allows, then shrink step by step (never below 13.8)
     until the decks stay clear of the game log above and the generation wheel below */
- let TU=tabU(AH);drawTab(TU);while(TU>13.8&&!tabFits()){TU=Math.max(13.8,TU-.5);drawTab(TU)}
- const hn=p.hand.length,avail=Math.min(innerWidth*.9-40,1060),hm=hn>1?Math.min(8,(avail-hn*172.5)/(hn-1)):0,mid=(hn-1)/2,tilt=Math.min(3.4,22/Math.max(hn,1));
- $('#hand').oncontextmenu=cycleSort;$('#hand').innerHTML=`<div class="hh" onclick="tgh()">${hn} CARDS · HOVER TO REVEAL</div><div class="cs">${handOrder(p).map((i,j)=>{const id=p.hand[i],cd=CARDS[id],ok=!b&&canPlay(p,cd),d=j-mid;return`<div class="pcw" data-hi="${id}" style="--u:17.25px;margin-left:${j?hm:0}px" onclick="uiPlay(${i},this)">${cardHTML(cd,p,{no:!ok,need:!b&&!pay(p,cd,0),st:`--r:${(d*tilt).toFixed(1)}deg;--y:${Math.round(d*d*1.4)}px`})}</div>`}).join('')}</div>`;
+ let TU=tabU(AH);drawTab(TU);while(TU>TABMIN&&!tabFits()){TU=Math.max(TABMIN,TU-.5);drawTab(TU)}
+ const hn=p.hand.length,avail=Math.min((innerWidth*.9-40)/UIS,1060),hm=hn>1?Math.min(8,(avail-hn*172.5)/(hn-1)):0,mid=(hn-1)/2,tilt=Math.min(3.4,22/Math.max(hn,1));
+ $('#hand').oncontextmenu=cycleSort;$('#hand').innerHTML=`<div class="hh" onclick="tgh()">${hn} CARDS · ${TABLET?'TAP TO OPEN':'HOVER TO REVEAL'}</div>${TABLET?'<button class="hsort" onclick="event.stopPropagation();cycleSort(event)">Sort</button>':''}<div class="cs">${handOrder(p).map((i,j)=>{const id=p.hand[i],cd=CARDS[id],ok=!b&&canPlay(p,cd),d=j-mid;return`<div class="pcw" data-hi="${id}" style="--u:17.25px;margin-left:${j?hm:0}px" onclick="uiPlay(${i},this)">${cardHTML(cd,p,{no:!ok,need:!b&&!pay(p,cd,0),st:`--r:${(d*tilt).toFixed(1)}deg;--y:${Math.round(d*d*1.4)}px`})}</div>`}).join('')}</div>`;
  G.cells.forEach(drawCell);mark();
  if(p.draft&&p.draft.length&&!G.over&&!p.bot&&!preNow()&&!document.querySelector('#modal:not([hidden]) .drf')&&(myTurn()||$('#modal').hidden))draftUI()} // the draft opens for everyone at once; outside your turn it waits until no other window is open
 /* the first player seal (design A1): sun rays around a sprout, the same look as the Next generation seal */
 const SEAL_MARK='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="21" cy="22" r="18" fill="#0e1c1961"/><g class="fp-rays"><polygon points="20.00,1.00 22.54,7.25 17.46,7.25" fill="#f3ecd8"/><polygon points="27.27,2.45 27.22,9.19 22.54,7.25" fill="#cbbd97"/><polygon points="33.44,6.56 30.81,12.78 27.22,9.19" fill="#f3ecd8"/><polygon points="37.55,12.73 32.75,17.46 30.81,12.78" fill="#cbbd97"/><polygon points="39.00,20.00 32.75,22.54 32.75,17.46" fill="#f3ecd8"/><polygon points="37.55,27.27 30.81,27.22 32.75,22.54" fill="#cbbd97"/><polygon points="33.44,33.44 27.22,30.81 30.81,27.22" fill="#f3ecd8"/><polygon points="27.27,37.55 22.54,32.75 27.22,30.81" fill="#cbbd97"/><polygon points="20.00,39.00 17.46,32.75 22.54,32.75" fill="#f3ecd8"/><polygon points="12.73,37.55 12.78,30.81 17.46,32.75" fill="#cbbd97"/><polygon points="6.56,33.44 9.19,27.22 12.78,30.81" fill="#f3ecd8"/><polygon points="2.45,27.27 7.25,22.54 9.19,27.22" fill="#cbbd97"/><polygon points="1.00,20.00 7.25,17.46 7.25,22.54" fill="#f3ecd8"/><polygon points="2.45,12.73 9.19,12.78 7.25,17.46" fill="#cbbd97"/><polygon points="6.56,6.56 12.78,9.19 9.19,12.78" fill="#f3ecd8"/><polygon points="12.73,2.45 17.46,7.25 12.78,9.19" fill="#cbbd97"/></g><circle cx="20" cy="20" r="13.6" fill="#244a3e"/><path d="M10.4 29.6A13.6 13.6 0 0 1 29.6 10.4" fill="none" stroke="#6aa88c" stroke-width="1.4"/><circle cx="20" cy="20" r="11.6" fill="#1b372f"/><circle cx="20" cy="20" r="9" fill="none" stroke="#b9de8c" stroke-width="1.1" stroke-opacity=".55"/><g class="fp-spr"><polygon points="19.4,27 20.6,27 20.6,21 19.4,21" fill="#8cc152"/><polygon points="20,22 12.6,16.2 17.2,16.6" fill="#d3efab"/><polygon points="20,22 15.4,21.6 12.6,16.2" fill="#9fcf68"/><polygon points="20,21.4 22.2,16 28.6,13.8" fill="#d3efab"/><polygon points="20,21.4 28.6,13.8 26.2,19.8" fill="#9fcf68"/></g></svg>';
 /* your corporation card fills the space between the player panels and the deck (hidden if there is too little room) */
 function fitCorp(){const mc=$('#mycorp'),dk=$('#deck');if(!mc||!dk)return;mc.style.setProperty('--cu','0px');
- const u=Math.min(.6875,(dk.getBoundingClientRect().top-mc.getBoundingClientRect().top-16)/360);mc.classList.toggle('tight',u<.42);mc.style.setProperty('--cu',Math.max(u,0)+'px')}
+ const r=mc.getBoundingClientRect(),u=Math.min(.6875,(dk.getBoundingClientRect().top-r.top-16)/360/UIS, // /UIS: the card sits inside the zoomed player panels
+ 
+  TABLET?Math.min(.6,(($('#cells')||$('#bd')).getBoundingClientRect().left-r.left-12)/480):9); // TABLET: a bit smaller than on a computer (max .6), and never over the board
+ mc.classList.toggle('tight',u<(TABLET?.35:.42));mc.style.setProperty('--cu',Math.max(u,0)+'px')}
 addEventListener('resize',()=>requestAnimationFrame(fitCorp));
 /* the picture keeps half of the card; on cards with a lot of effects the flavour line shrinks to one line or hides */
 function fitCds(){document.querySelectorAll('.pc .cds:not([data-fit])').forEach(d=>{const b=d.parentNode;if(!b.offsetParent||!b.clientHeight)return;d.dataset.fit=1;
@@ -1069,6 +1096,12 @@ function genUpdate(b){const g=$('#gen');
  if(b)holdStop();else if(!HOLD)holdClear(sl)}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#gen .sl');if(!b||e.button||b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}holdStart(b)});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,holdStop));
+/* TABLET: swipe up on your hand to open it, swipe down to hide it. Sideways moves still rearrange the cards */
+let SWIPE=null;
+document.addEventListener('pointerdown',e=>{SWIPE=TABLET&&e.target.closest&&e.target.closest('#hand')?{x:e.clientX,y:e.clientY}:null},true);
+document.addEventListener('pointerup',e=>{const s=SWIPE;SWIPE=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dy)<40||Math.abs(dy)<Math.abs(dx))return;
+ $('#hand').classList.toggle('open',dy<0);NOCLICK=true;setTimeout(()=>NOCLICK=false,0)},true); // a swipe never opens or plays a card
+document.addEventListener('pointercancel',()=>{SWIPE=null},true);
 /* DRAG TO REARRANGE your Active decks and your hand (pointer events). A press only becomes a drag after moving 6 px,
    so a normal click still uses the card. After a drag, the click the browser sends on release is swallowed. */
 let DRAG=null,NOCLICK=false;
@@ -1083,7 +1116,8 @@ function dragEnd(d){if(d.c)d.c.remove();d.el.classList.remove('dragging');const 
 document.addEventListener('pointerdown',e=>{if(e.button||!G||!LAY)return;const t=e.target.closest&&e.target.closest('#tab .stkw .hit,#hand .cs .pcw');if(!t)return;
  const w=t.closest('.stkw')||t;DRAG={el:w,hand:!!w.dataset.hi,id:+(w.dataset.hi||w.dataset.id),x:e.clientX,y:e.clientY,on:false}});
 document.addEventListener('pointermove',e=>{const d=DRAG;if(!d||d.esc)return;
- if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;const r=d.el.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;
+ if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;if(TABLET&&d.hand&&Math.abs(e.clientY-d.y)>Math.abs(e.clientX-d.x)){DRAG=null;return} // TABLET: up/down on a hand card is a swipe (below)
+  d.on=true;const r=d.el.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;
   d.c=d.el.cloneNode(true);d.c.classList.add('dragc');d.c.style.cssText+=`;width:${r.width}px;height:${r.height}px;margin:0`;document.body.append(d.c);d.el.classList.add('dragging')}
  d.c.style.left=e.clientX-d.dx+'px';d.c.style.top=e.clientY-d.dy+'px';
  let m=$('#dropm');if(!m){m=document.createElement('div');m.id='dropm';document.body.append(m)}
@@ -1092,7 +1126,7 @@ document.addEventListener('pointerup',e=>{const d=DRAG;DRAG=null;if(!d||!d.on)re
  const t=dropAt(d,e.clientX,e.clientY),p=G&&G.ps[ME];if(!t||!p)return;
  if(d.hand){const ids=handOrder(p).map(i=>p.hand[i]).filter(id=>id!==d.id);ids.splice(t.ix,0,d.id);LAY.h=ids;HSORT=3}
  else{LAY.d.forEach(a=>{const i=a.indexOf(d.id);if(i>=0)a.splice(i,1)});LAY.d[t.n].splice(t.ix,0,d.id)}
- laySave();renderUI();if(d.hand){const h=$('#hand .hh');if(h)h.textContent=`Sorted by ${HSORTS[HSORT]} · right click to change`}});
+ laySave();renderUI();if(d.hand){const h=$('#hand .hh');if(h)h.textContent=`Sorted by ${HSORTS[HSORT]} · ${SORTHINT}`}});
 document.addEventListener('pointercancel',()=>{if(DRAG&&DRAG.on)dragEnd(DRAG);DRAG=null});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&DRAG){if(DRAG.on){dragEnd(DRAG);DRAG.esc=true}else DRAG=null}}); // cancelled: the card goes back, release does nothing
 document.addEventListener('click',e=>{if(NOCLICK){NOCLICK=false;e.stopPropagation();e.preventDefault()}},true); // a drag never uses or plays the card
