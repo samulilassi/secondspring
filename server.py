@@ -26,6 +26,11 @@ MAX_ROOMS = 40              # lobbies open at the same time
 MAX_BODY = 1_000_000        # biggest request accepted, in bytes (a game state is about 20-40 KB)
 ROOM_TTL = 6 * 3600         # a lobby nobody has touched for 6 hours is removed
 CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+CHAT_KEEP = 50              # a lobby keeps its newest 50 chat messages
+CHAT_LEN = 200              # longest chat message, in characters
+CHAT_GAP = 0.8              # a player can send one chat message per 0.8 seconds (stops spam)
+AWAY_S = 60                 # a player who has not asked for news for 60 s has closed the page: they leave an open lobby
+PUBLIC_MAX = 40             # most lobbies shown in the public list
 
 rooms = {}
 lock = threading.Lock()
@@ -41,10 +46,42 @@ def has_name(n):
     return bool(re.sub(r"[\x00-\x1f\x7f<>]", "", str(n or "")).strip())
 
 
+def clean_text(t):
+    """A chat message: no control characters, at most CHAT_LEN characters. The game escapes it again before showing it."""
+    return re.sub(r"[\x00-\x1f\x7f]", " ", str(t or "")).strip()[:CHAT_LEN]
+
+
+def say(room, text, seat=None, name=None):
+    """Add a chat line to a lobby. seat None = a grey system line such as 'Otso joined the lobby'."""
+    room["cn"] += 1
+    msg = {"id": room["cn"], "t": text, "ts": int(time.time())}
+    if seat is not None:
+        msg.update(s=seat, n=name)
+    room["chat"].append(msg)
+    del room["chat"][:-CHAT_KEEP]
+
+
+def drop(code, room, seat, why="left the lobby"):
+    """Take a player out of an OPEN lobby. Everyone after them moves up one seat, so seat 0 (the host) passes on.
+    The last player out closes the lobby."""
+    p = room["players"].pop(seat)
+    if not room["players"]:
+        del rooms[code]
+        return
+    say(room, f"{p['name']} {why}")
+    if seat == 0:
+        say(room, f"{room['players'][0]['name']} is now the host")
+
+
 def tidy():
     now = time.time()
     for code in [c for c, r in rooms.items() if now - r["touched"] > ROOM_TTL]:
         del rooms[code]
+    for code, room in list(rooms.items()):   # people who closed the page without pressing Leave
+        if room["status"] == "open":
+            for seat in range(len(room["players"]) - 1, -1, -1):
+                if code in rooms and now - room["players"][seat].get("seen", now) > AWAY_S:
+                    drop(code, room, seat, "closed the game")
 
 
 def member(room, token):
@@ -100,22 +137,37 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urlsplit(self.path)
+        if u.path.endswith("/api/lobbies"):
+            # the public list: only open public lobbies, and only what the list shows. Never tokens or browser ids.
+            with lock:
+                tidy()
+                out = [{"code": c, "host": r["players"][0]["name"], "players": len(r["players"]), "bots": r["bots"]}
+                       for c, r in sorted(rooms.items(), key=lambda cr: -cr[1]["made"])
+                       if r["status"] == "open" and r.get("public")][:PUBLIC_MAX]
+            return self.reply(200, {"lobbies": out})
         if u.path.endswith("/api/room"):
             q = parse_qs(u.query)
             code = (q.get("code") or [""])[0].upper()
             with lock:
+                tidy()
                 room = rooms.get(code)
                 if not room:
                     return self.reply(404, {"error": "Lobby not found."})
-                if member(room, (q.get("token") or [""])[0]) is None:
+                seat = member(room, (q.get("token") or [""])[0])
+                if seat is None:
                     return self.reply(403, {"error": "Not in this lobby."})
-                room["touched"] = time.time()
+                room["touched"] = room["players"][seat]["seen"] = time.time()
                 try:
                     have = int((q.get("v") or ["0"])[0])
                 except ValueError:
                     have = 0
+                try:
+                    seen = int((q.get("c") or ["0"])[0])   # the newest chat message this browser already has
+                except ValueError:
+                    seen = 0
                 out = {"status": room["status"], "players": [p["name"] for p in room["players"]],
-                       "bots": room["bots"], "v": room["v"]}
+                       "bots": room["bots"], "v": room["v"], "seat": seat, "public": bool(room.get("public")),
+                       "chat": [m for m in room["chat"] if m["id"] > seen]}
                 if room["state"] is not None and room["v"] > have:
                     out["state"] = room["state"]
             return self.reply(200, out)
@@ -160,10 +212,12 @@ class Handler(SimpleHTTPRequestHandler):
                 except (TypeError, ValueError):
                     bots = 0
                 token = secrets.token_urlsafe(18)
+                public = data.get("public") is True   # public = shown in the list; private = code only (as before)
                 rooms[code] = {"status": "open", "bots": bots, "v": 0, "state": None, "touched": time.time(),
+                               "made": time.time(), "public": public, "chat": [], "cn": 0,
                                "players": [{"name": clean_name(data.get("name")), "token": token,
-                                            "cid": str(data.get("cid") or "")[:40]}]}
-                return self.reply(200, {"code": code, "token": token, "seat": 0, "bots": bots,
+                                            "cid": str(data.get("cid") or "")[:40], "seen": time.time()}]}
+                return self.reply(200, {"code": code, "token": token, "seat": 0, "bots": bots, "public": public,
                                         "players": [rooms[code]["players"][0]["name"]]})
             room = rooms.get(str(data.get("code", "")).upper())
             if not room:
@@ -173,8 +227,9 @@ class Handler(SimpleHTTPRequestHandler):
                 cid = str(data.get("cid") or "")[:40]
                 for seat, p in enumerate(room["players"]):
                     if cid and p.get("cid") == cid:   # same browser pressed Join again: give back the same seat
+                        p["seen"] = time.time()
                         return self.reply(200, {"code": str(data["code"]).upper(), "token": p["token"],
-                                                "seat": seat, "bots": room["bots"],
+                                                "seat": seat, "bots": room["bots"], "public": bool(room.get("public")),
                                                 "players": [q["name"] for q in room["players"]]})
                 if not has_name(data.get("name")):
                     return self.reply(400, {"error": "Type your name first."})
@@ -183,13 +238,30 @@ class Handler(SimpleHTTPRequestHandler):
                 if len(room["players"]) >= MAX_PLAYERS:
                     return self.reply(409, {"error": "That lobby is full."})
                 token = secrets.token_urlsafe(18)
-                room["players"].append({"name": clean_name(data.get("name")), "token": token, "cid": cid})
+                room["players"].append({"name": clean_name(data.get("name")), "token": token, "cid": cid,
+                                        "seen": time.time()})
+                say(room, f"{room['players'][-1]['name']} joined the lobby")
                 return self.reply(200, {"code": str(data["code"]).upper(), "token": token,
                                         "seat": len(room["players"]) - 1, "bots": room["bots"],
+                                        "public": bool(room.get("public")),
                                         "players": [p["name"] for p in room["players"]]})
             seat = member(room, data.get("token"))
             if seat is None:
                 return self.reply(403, {"error": "Not in this lobby."})
+            if action == "chat":                      # a player writes in the lobby chat
+                p = room["players"][seat]
+                text = clean_text(data.get("text"))
+                if not text:
+                    return self.reply(400, {"error": "Type a message first."})
+                if time.time() - p.get("chat_t", 0) < CHAT_GAP:
+                    return self.reply(429, {"error": "Slow down a little."})
+                p["chat_t"] = time.time()
+                say(room, text, seat, p["name"])
+                return self.reply(200, {"id": room["cn"]})
+            if action == "leave":                     # a player presses Leave lobby
+                if room["status"] == "open":
+                    drop(str(data.get("code", "")).upper(), room, seat)
+                return self.reply(200, {})
             state = data.get("state")
             if not isinstance(state, str):
                 return self.reply(400, {"error": "Bad request."})

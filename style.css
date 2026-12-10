@@ -862,7 +862,7 @@ html.tablet .drf .pcg .pcw{--u:min(calc((96vw - 36px - 40px - 16px) / 50),calc((
 /* ================= AUTO SCALE (computers only) =================
    html:not(.tablet) = every device that is NOT a tablet. --ui is the scale from uiScale() in game.js (1 on a 1920×1080 window).
    zoom also scales vw units, so pieces that use vw divide by var(--ui) to keep the same width on screen. */
-html:not(.tablet) :is(#logo,#top,#corps,#cnt,#set,#ask,#sec,#tab,#deck,#played,#res,#gen,#hand,#foot1,#foot2,.lobp){zoom:var(--ui,1)}
+html:not(.tablet) :is(#logo,#top,#corps,#cnt,#set,#ask,#sec,#tab,#deck,#played,#res,#gen,#hand,#foot1,#foot2,.lobp,.lobl,.lobr){zoom:var(--ui,1)}
 html:not(.tablet) #sec{width:calc(50vw / var(--ui,1) - 506px)}
 html:not(.tablet) #hand{max-width:calc(94vw / var(--ui,1))}
 html:not(.tablet) .lobp{width:min(560px,92vw / var(--ui,1))}
@@ -878,3 +878,61 @@ html.tablet :is(#stage,#logo,#top,#corps,#sec,#deck,#played,#res){touch-action:n
 /* Cards page (Settings → Cards), every version: always the same size, however many cards the filters leave.
    The cards start at the top instead of spreading out to fill the space */
 .cpg{height:90vh;align-content:start}
+
+/* ---------- PUBLIC LOBBIES + LOBBY ROOM (Warm moss look, lobby screen only) ----------
+   .lobw = the row that holds the public list (.lobl) and the menu (.lobp) or the lobby room (.lobr). It wraps onto two rows on narrow screens. */
+#lob{--moss-panel:rgba(28,30,20,.86);--moss-line:rgba(206,190,140,.26);--moss-row:rgba(22,22,14,.45);--gold:#e3c75f;overflow:auto;place-items:safe center}
+#lob .panel{background:var(--moss-panel);border-color:var(--moss-line)}
+#lob .lobl,#lob .lobr{font-family:var(--ui2)}
+.lobw{display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap;padding:24px;box-sizing:border-box;max-width:100vw}
+.lobl,.lobr{position:relative;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
+.lobl{width:360px;min-height:420px;padding:20px;gap:14px}
+.lobr{width:min(780px,92vw);padding:24px 26px;gap:16px}
+.lobl>:not(.vine),.lobr>:not(.vine){position:relative}
+.vine{position:absolute;pointer-events:none;opacity:.9}
+.vine.v0{right:-10px;bottom:-6px;width:150px;height:75px}
+.vine.v1{left:-8px;top:-4px;width:120px;height:60px;transform:scaleY(-1)}
+.vine.v2{right:-8px;bottom:-4px;width:160px;height:80px;transform:scaleX(-1)}
+/* public list */
+.pubh{display:flex;justify-content:space-between;align-items:center}.pubh>div{display:flex;gap:8px;align-items:baseline}
+.pubh h2{font:700 13px var(--ui2);letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}.pubh small,.pube{font-size:14px;color:#a9bfb3}
+.pubh .rf{display:flex;padding:6px 8px}
+.publ{display:flex;flex-direction:column;gap:8px}
+.pubr{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;background:var(--moss-row);border:1.5px solid var(--moss-line)}
+.pubr.here{border-color:var(--lime)}
+.pubn{flex:1;min-width:0;display:grid;gap:3px}.pubn b{display:flex;gap:6px;align-items:center;font-size:16px;color:#f6f1e3;min-width:0}
+.pubn b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pubn b svg{flex:none}.pubn small{font-size:14px;color:#a9bfb3}
+.pubc{display:grid;justify-items:end;gap:4px}.pubc b{font-size:15px}
+.balls{display:flex;gap:3px}.balls i{width:11px;height:11px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--lime)}.balls i.on{background:var(--lime)}
+.pubr button{padding:7px 16px;font-size:15px}
+.pubseg button{flex:1;text-align:center}
+/* lobby room */
+.rhd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-left:96px}
+.rhd h2{font:600 32px var(--serif);color:#f2dcb8;line-height:1.1}.rhd p{margin-top:6px;font-size:14px;color:#a9bfb3}
+.lobr .code span{font-size:27px}.lobr .code button{font-size:15px}
+.rtag{font:normal 700 13px var(--ui2);letter-spacing:.12em;text-transform:uppercase;color:var(--lime);border:1.5px solid var(--lime);border-radius:999px;padding:3px 10px}
+.rbody{display:flex;flex-wrap:wrap;gap:18px}
+.rtab{flex:0 0 340px;display:grid;gap:12px;align-content:start}
+.tbl{position:relative;width:340px;height:400px}
+.tglow{position:absolute;left:70px;top:90px;width:200px;height:220px;border-radius:50%;background:rgba(227,199,95,.12)}
+.mhx{position:absolute;width:44px;height:50px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.seat{position:absolute;width:100px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:rgba(26,26,16,.88);border:1.5px solid var(--c)}
+.seat.host{border-color:var(--gold)}
+.seat.open{background:none;border:1.5px dashed var(--moss-line)}
+.seat .oring{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px dashed #a9bfb3}
+.seat b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:#f6f1e3}.seat.open b{color:#a9bfb3}.seat small{font-size:13px;color:#a9bfb3}
+.seat .crown{position:absolute;top:-12px;right:-8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#3a3a26;border:1.5px solid var(--gold)}
+.seat.s0{left:120px;top:0}.seat.s1{right:0;top:150px}.seat.s2{left:120px;bottom:0}.seat.s3{left:0;top:150px}
+.rbtns{display:flex;gap:8px}.rbtns button{flex:1;text-align:center;font-size:15px}
+/* lobby chat: a sheet of card paper with a sunken well, like the effect box on a playing card */
+.chat{flex:1 1 300px;min-width:0;height:460px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;color:#2b3a32;background:#f3e6cc;border:1px solid #c9a979;box-shadow:inset 0 0 0 5px #f3e6cc,inset 0 0 0 6.5px #8a9478,0 10px 24px #0006}
+.chh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 0}.chh h3{font:600 21px var(--serif);color:#2b3a32}.chh span{font-size:14px;color:#4a554e}
+.chw{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:#e6d3ae;box-shadow:inset 0 2px 6px #2b3a3240;scrollbar-width:thin}
+.chw>:first-child{margin-top:auto}
+.chw .sys{font-size:14px;font-style:italic;text-align:center;color:#4a554e}
+.chw .who{display:flex;align-items:center;gap:6px}.chw .who b{font-size:15px}.chw .who time{font-size:13px;color:#4a554e}
+.chw .msg p{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.chi{display:flex;gap:6px}.chi input{flex:1;min-width:0;font-size:15px;font-weight:600;padding:7px 10px;background:#f6f1e3;color:#2b3a32;border:1px solid #bfb08a;border-radius:9px}
+.chi button{display:flex;padding:8px 12px}
+#cher{font-size:13px;color:#8a3b2a}#cher:empty{display:none}
+html:not(.tablet) .lobr{width:min(780px,92vw / var(--ui,1))}

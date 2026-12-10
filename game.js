@@ -670,20 +670,22 @@ const BRAND=`${LOGO.replace('width="40" height="40"','width="56" height="56"')}<
 /* TABLET: "turn your tablet sideways" icon in the lobby. It is highlighted and moves when the tablet is held upright (see style.css) */
 const ROTATE_HINT=`<div class="rot"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="9" width="18" height="30" rx="3"/><path d="M19 34h4"/><path d="M35 12a16 16 0 0 1 5 17"/><path d="M40 29l-5.5-2.5M40 29l2-5.5"/></svg><span>Turn your tablet sideways for the best view</span></div>`;
 function lobby(){netStop();G=null;BOARD=null;document.body.className='lobby';closeModal();$('#set').hidden=true;$('#lob').hidden=false;
- $('#lob').innerHTML=`<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"></div>${TABLET?ROTATE_HINT:''}
+ $('#lob').innerHTML=`<div class="lobw">${PUBPANEL}<div class="lobp panel"><div class="brand"><img class="blogo" src="ui/logo.png" alt="Second Spring" width="250" style="width:250px;max-width:70%;height:auto;display:block;margin:0 auto" onerror="this.parentNode.innerHTML=BRAND"></div>${TABLET?ROTATE_HINT:''}
  <div class="rowl"><span>Your name</span><div class="nlk"><input class="nin" id="pname" maxlength="16" placeholder="Player" aria-label="Your name" value="${esc(NAME)}" oninput="setName(this.value)" onkeydown="if(event.key=='Enter')lockName()"><button id="nlb" onclick="lockName()">Lock in</button></div></div><p id="nhint" class="nhint"></p>
  <div class="rowl"><span>Rival bots</span><div class="segb" id="nbseg">${[1,2,3].map(n=>`<button data-n="${n}" onclick="setNb(${n})">${n}</button>`).join('')}</div></div>
  <div class="modes"><section><h2>Solo</h2><p>Restore the world on your own against bot corporations.</p><button class="pri" onclick="start(NB,'SOLO')">Play solo</button></section>
- <section><h2>Lobby</h2><p>Host a lobby and share its code, or join one.</p><button onclick="mkRoom()">Host a lobby</button><div class="join"><input id="jc" maxlength="200" placeholder="CODE OR LINK" aria-label="Lobby code or link" onkeydown="if(event.key=='Enter')joinRoom()"><button onclick="joinRoom()">Join</button></div><div id="lm"></div></section></div></div>`;setNb(NB);nameUI();roomUrl('')}
+ <section><h2>Lobby</h2><p>Host a lobby and share its code, or join one.</p><div class="segb pubseg" id="pubseg"><button data-p="1" onclick="setPub(true)">Public</button><button data-p="0" onclick="setPub(false)">Private</button></div><button onclick="mkRoom()">Host a lobby</button><div class="join"><input id="jc" maxlength="200" placeholder="CODE OR LINK" aria-label="Lobby code or link" onkeydown="if(event.key=='Enter')joinRoom()"><button onclick="joinRoom()">Join</button></div><div id="lm"></div></section></div></div></div>`;setNb(NB);setPub(PUB);nameUI();roomUrl('');PUBK='';pubDraw();pubPoll()}
 /* ---------- ONLINE LOBBIES (needs server.py) ---------- */
 const api=async(path,body)=>{const r=await fetch('api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Server error'),{status:r.status});return j};
 const NOSRV='Online lobbies need the game server. Start it with <b>py server.py</b> in the game folder and open the game from it. Solo works anywhere.';
-async function mkRoom(){au();if(NET||JOINING||!needName())return;JOINING=true;try{netStart(await api('room',{name:myName(),bots:NB,cid:CID}))}catch(e){$('#lm').innerHTML=`<small>${e.status?esc(e.message):NOSRV}</small>`}finally{JOINING=false}}
+async function mkRoom(){au();if(NET||JOINING||!needName())return;JOINING=true;try{netStart(await api('room',{name:myName(),bots:NB,cid:CID,public:PUB}))}catch(e){$('#lm').innerHTML=`<small>${e.status?esc(e.message):NOSRV}</small>`}finally{JOINING=false}}
 /* the Join box takes a code (ABCDE) or a whole link (https://…/ABCDE): the code is the last part of the address */
 const codeOf=v=>{v=String(v).trim().split(/[?#]/)[0].replace(/\/+$/,'');return(v.split('/').pop()||'').toUpperCase()};
-async function joinRoom(){au();const c=codeOf($('#jc').value);if(!c||JOINING||(NET&&NET.code===c)||!needName())return;JOINING=true;
- try{netStart(await api('join',{code:c,name:myName(),cid:CID}))}catch(e){$('#lm').innerHTML=`<small>${e.status?esc(e.message):NOSRV}</small>`}finally{JOINING=false}}
+async function joinRoom(code){au();const c=codeOf(code||($('#jc')&&$('#jc').value)||'');if(!c||JOINING||(NET&&NET.code===c)||!needName())return;JOINING=true;const old=NET;
+ try{const r=await api('join',{code:c,name:myName(),cid:CID});if(old&&old.code!==c)leaveQuiet(old);netStart(r)}catch(e){lobbyMsg(e.status?esc(e.message):NOSRV)}finally{JOINING=false}}
+/* a message under the Join box, or under the chat while you sit in a lobby */
+function lobbyMsg(h){if($('#lm'))$('#lm').innerHTML=`<small>${h}</small>`;else if($('#cher'))$('#cher').innerHTML=h}
 /* CID = this browser tab's id, so pressing Join twice can never take two seats */
 const CID=(()=>{try{return sessionStorage.ss_cid||(sessionStorage.ss_cid=Math.random().toString(36).slice(2)+Date.now().toString(36))}catch(e){return Math.random().toString(36).slice(2)}})();let JOINING=false;
 /* ROOM LINKS: the lobby code is shown in the address (…/ABCDE). Your seat ticket (token) is saved in this browser:
@@ -700,16 +702,62 @@ async function rejoin(c){if(!c)return;const s=seatLoad(c);
   $('#jc').value=c;$('#lm').innerHTML=`<small>${NAMELOCK?'Press <b>Join</b> to enter lobby '+c+'.':'Lock in your name, then press <b>Join</b> to enter lobby '+c+'.'}</small>`;return} // someone shared the link: the code is filled in
  JOINING=true;$('#lm').innerHTML='<small>Rejoining…</small>';
  try{const r=await api(`room?code=${c}&token=${encodeURIComponent(s.token)}&v=999999999`); // a huge v = "don't send the game yet", the normal poll fetches it
-  netStart({code:c,token:s.token,seat:s.seat,players:r.players,bots:r.bots});if(r.status!=='open')$('#lm').innerHTML='<small>Rejoining the game…</small>'}
+  netStart({code:c,token:s.token,seat:r.seat??s.seat,players:r.players,bots:r.bots,public:r.public});if(r.status!=='open')$('#lm').innerHTML='<small>Rejoining the game…</small>'}
  catch(e){if(e.status===404){seatForget(c);$('#lm').innerHTML=''}else if(e.status===403){seatForget(c);$('#lm').innerHTML='<small>That lobby has closed.</small>'}else $('#lm').innerHTML=`<small>${NOSRV}</small>`}
  finally{JOINING=false}}
-function netStart(r){netStop();seatSave(r);roomUrl(r.code);NET={code:r.code,token:r.token,seat:r.seat,v:0,status:'open',players:r.players||[],bots:r.bots||0,q:Promise.resolve(),busy:0,last:'',timer:0};ME=r.seat;lobbyRoom();NET.timer=setTimeout(poll,600)}
+function netStart(r){netStop();seatSave(r);roomUrl(r.code);NET={code:r.code,token:r.token,seat:r.seat,v:0,status:'open',players:r.players||[],bots:r.bots||0,pub:!!r.public,chat:[],cid:0,q:Promise.resolve(),busy:0,last:'',timer:0};ME=r.seat;lobbyRoom();NET.timer=setTimeout(poll,600)}
 function netStop(){if(NET)clearTimeout(NET.timer);NET=null;ME=0}
-function netLeave(){netStop();lobby()}
-function lobbyRoom(){if(!NET||NET.status!=='open'||!$('#lm'))return;const host=NET.seat===0,nb=Math.min(NET.bots,4-NET.players.length);
- $('#lm').innerHTML=`<div class="code"><span>${NET.code}</span><button onclick="navigator.clipboard&&navigator.clipboard.writeText(new URL('${NET.code}',location.href).href)">Copy link</button></div>
- <small>Players ${NET.players.length}/4: ${NET.players.map((n,i)=>`<b>${esc(n)}</b>${i===NET.seat?' (you)':''}`).join(', ')}${nb?` · plus ${nb} bot${nb>1?'s':''}`:''}</small>
- ${host?`<button class="pri" onclick="hostStart()">Start game</button>`:'<small>Waiting for the host to start…</small>'}<button onclick="netLeave()">Leave lobby</button>`}
+/* Leave lobby: tell the server (so your seat opens up and the public list is right), forget the seat ticket, back to the menu */
+function leaveQuiet(n){api('leave',{code:n.code,token:n.token}).catch(()=>{});seatForget(n.code)}
+function netLeave(){if(NET)leaveQuiet(NET);netStop();lobby()}
+/* ---------- LOBBY ROOM: seats around a little board + lobby chat ----------
+   The panel is built once (so text you are typing in the chat is never wiped), then only its parts are updated on every poll. */
+const CROWN=(px,lab)=>`<svg width="${px}" height="${px}" viewBox="0 0 24 24" ${lab?'role="img" aria-label="Host"':'aria-hidden="true"'} fill="#e3c75f"><path d="M4 9l3 3 2-6 3 6 3-6 2 6 3-3-1 9H5z"/><path d="M5 19h14v2H5z"/></svg>`;
+const VINE=c=>`<svg class="vine ${c}" viewBox="0 0 120 60" aria-hidden="true" fill="none"><path d="M2 58C22 42 44 20 118 4" stroke="#8a9478" stroke-width="2.2" stroke-linecap="round"/><path d="M30 40c-3-10 5-17 14-15-2 9-6 14-14 15z" fill="#8a9478"/><path d="M58 24c-1-10 8-15 16-12-3 8-8 12-16 12z" fill="#e3c75f"/><path d="M88 13c1-8 10-11 16-7-4 6-9 8-16 7z" fill="#8a9478"/><path d="M44 31c9 1 13 9 10 15-7-2-11-8-10-15z" fill="#e3c75f"/><path d="M74 18c8 0 12 7 10 12-7-1-10-6-10-12z" fill="#4c8a62"/></svg>`;
+const SENDI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>';
+/* the little board in the middle of the table: 7 hexes as [left, top, colour] */
+const TBL_HEX=[[125,137,'#4c8a62'],[171,137,'#8a9478'],[102,175,'#8a5a44'],[148,175,'#8fc07a'],[194,175,'#c3b59d'],[125,213,'#a99280'],[171,213,'#4c8a62']];
+function lobbyRoom(){if(!NET||NET.status!=='open'||$('#lob').hidden)return;
+ let r=$('#room');
+ if(!r||r.dataset.code!==NET.code){const d=document.createElement('div');d.className='lobr panel';d.id='room';d.dataset.code=NET.code;
+  d.innerHTML=`${VINE('v1')}${VINE('v2')}<div class="rhd"><div><h2 id="rtitle"></h2><p id="rsub"></p></div><div class="code"><span>${NET.code}</span><button onclick="navigator.clipboard&&navigator.clipboard.writeText(new URL('${NET.code}',location.href).href)">Copy link</button><em class="rtag" id="rtag"></em></div></div>
+  <div class="rbody"><div class="rtab"><div class="tbl" id="rseats"></div><div class="rbtns" id="rbtns"></div></div>
+  <div class="chat"><div class="chh"><h3>Lobby chat</h3><span id="chn"></span></div><div class="chw" id="chm" aria-live="polite"></div>
+  <div class="chi"><input id="chin" maxlength="200" placeholder="Message the lobby…" aria-label="Message the lobby" onkeydown="if(event.key=='Enter')chatSend()"><button class="pri" onclick="chatSend()" aria-label="Send message">${SENDI}</button></div><small id="cher"></small></div></div>`;
+  const old=r||$('#lob .lobp');if(old)old.replaceWith(d);else $('#lob .lobw').append(d);r=d;NET.drawn=-1}
+ const host=NET.seat===0,n=NET.players.length,nb=Math.min(NET.bots,4-n);
+ $('#rtitle').textContent=`${NET.players[0]||'Host'}'s lobby`;
+ $('#rsub').textContent=host?'Start the game when everyone has a seat.':'Take a seat at the board. Waiting for the host to start…';
+ $('#rtag').textContent=NET.pub?'Public':'Private';
+ $('#rseats').innerHTML=`<div class="tglow"></div>${TBL_HEX.map(([x,y,c])=>`<div class="mhx" style="left:${x}px;top:${y}px;background:${c}"></div>`).join('')}`+[0,1,2,3].map(i=>{
+  if(i>=n)return`<div class="seat open s${i}"><span class="oring"></span><b>Open seat</b><small>${i<n+nb?'Bot if empty':'Waiting for a player'}</small></div>`;
+  const sub=[i===0?'Host':'',i===NET.seat?'You':''].filter(Boolean).join(' · ')||'Player';
+  return`<div class="seat s${i}${i===0?' host':''}" style="--c:${PC[i]}">${i===0?`<span class="crown">${CROWN(16,1)}</span>`:''}${symHTML(i,20)}<b>${esc(NET.players[i])}</b><small>${sub}</small></div>`}).join('');
+ $('#rbtns').innerHTML=`${host?'<button class="pri" onclick="hostStart()">Start game</button>':''}<button onclick="netLeave()">Leave lobby</button>`;
+ $('#chn').textContent=`${n} player${n>1?'s':''}`;
+ if(NET.drawn!==NET.cid)chatDraw();pubDraw()}
+/* chat: the server sends only messages newer than the newest one we have (NET.cid). esc() makes sure a message is shown as text, never as HTML */
+function chatDraw(){const el=$('#chm');if(!el||!NET)return;const end=el.scrollHeight-el.scrollTop-el.clientHeight<40;NET.drawn=NET.cid;
+ const tm=s=>{try{return new Date(s*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+ el.innerHTML=NET.chat.map(m=>m.n==null?`<p class="sys">${esc(m.t)}</p>`:`<div class="msg"><div class="who">${symHTML(Math.min(3,m.s|0),12)}<b>${esc(m.n)}</b><time>${tm(m.ts)}</time></div><p>${esc(m.t)}</p></div>`).join('');
+ if(end)el.scrollTop=el.scrollHeight}
+async function chatSend(){const i=$('#chin');if(!i||!NET)return;const t=i.value.trim();if(!t)return;i.value='';$('#cher').innerHTML='';
+ try{await api('chat',{code:NET.code,token:NET.token,text:t})}catch(e){if(!i.value)i.value=t;$('#cher').innerHTML=e.status?esc(e.message):NOSRV}}
+/* ---------- PUBLIC LOBBIES: the list on the left. It asks the server every 4 seconds while the lobby screen is open ---------- */
+let PUB=true,PUBL=[],PUBK='',PUBT=0;
+function setPub(v){PUB=!!v;document.querySelectorAll('#pubseg button').forEach(b=>b.classList.toggle('on',(b.dataset.p==='1')===PUB))}
+const PUBPANEL=`<div class="lobl panel">${VINE('v0')}<div class="pubh"><div><h2>Public lobbies</h2><small id="pubn"></small></div><button class="rf" onclick="pubPoll()" aria-label="Refresh list"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></div><div class="publ" id="publ"></div></div>`;
+async function pubPoll(){clearTimeout(PUBT);if($('#lob').hidden||!$('#publ'))return;
+ try{PUBL=(await api('lobbies')).lobbies||[]}catch(e){PUBL=null}
+ pubDraw();if(!$('#lob').hidden)PUBT=setTimeout(pubPoll,4000)}
+function pubDraw(){const el=$('#publ');if(!el)return;const k=JSON.stringify([PUBL,NET&&NET.code]);if(k===PUBK)return;PUBK=k;
+ $('#pubn').textContent=PUBL?`${PUBL.length} open`:'';
+ if(!PUBL){el.innerHTML='<p class="pube">Public lobbies need the game server.</p>';return}
+ if(!PUBL.length){el.innerHTML='<p class="pube">No public lobbies right now. Host one and it shows up here.</p>';return}
+ el.innerHTML=PUBL.filter(l=>CODE_RE.test(l.code)).map(l=>{const here=NET&&NET.code===l.code,nb=Math.min(l.bots,4-l.players);
+  return`<div class="pubr${here?' here':''}"><div class="pubn"><b>${CROWN(16)}<span>${esc(l.host)}</span></b><small>Host · ${nb?`+${nb} bot${nb>1?'s':''}`:'No bots'}</small></div>
+  <div class="pubc"><b>${l.players}/4</b><span class="balls" aria-label="${l.players} of 4 seats taken by players">${[0,1,2,3].map(i=>`<i class="${i<l.players?'on':''}"></i>`).join('')}</span></div>
+  ${here?'':l.players>=4?'<button disabled>Full</button>':`<button class="pri" onclick="joinRoom('${l.code}')">Join</button>`}</div>`}).join('')}
 function hostStart(){if(!NET||NET.seat!==0||NET.status!=='open')return;clearTimeout(NET.timer);
  start(Math.min(NET.bots,4-NET.players.length),NET.code,NET.players);NET.status='playing';const s=ser();NET.last=s;NET.busy++;
  NET.q=NET.q.then(async()=>{try{NET.v=(await api('start',{code:NET.code,token:NET.token,state:s})).v}catch(e){}finally{if(NET){NET.busy--;NET.timer=setTimeout(poll,900)}}})}
@@ -720,8 +768,11 @@ function hydrate(t){const o=JSON.parse(t),old=G&&G.code===o.code?G.cells:null;o.
 function share(){if(!NET||NET.status!=='playing'||NET.applying||!G)return;const s=ser();if(s===NET.last)return;NET.last=s;LASTMOVE=Date.now();NET.busy++;const n=NET;
  n.q=n.q.then(async()=>{try{n.v=(await api('state',{code:n.code,token:n.token,base:n.v,state:s})).v}catch(e){if(e.status===409)n.v=0}finally{n.busy--}})}
 async function poll(){const n=NET;if(!n)return;
- try{const r=await api(`room?code=${n.code}&token=${encodeURIComponent(n.token)}&v=${n.v}`);if(NET!==n)return;
-  n.players=r.players;n.bots=r.bots;if(r.status==='open'){lobbyRoom();return}
+ try{const r=await api(`room?code=${n.code}&token=${encodeURIComponent(n.token)}&v=${n.v}&c=${n.cid}`);if(NET!==n)return;
+  n.players=r.players;n.bots=r.bots;if(r.public!=null)n.pub=r.public;
+  if(r.chat&&r.chat.length){n.chat=n.chat.concat(r.chat).slice(-50);n.cid=r.chat[r.chat.length-1].id}
+  if(r.status==='open'&&r.seat!=null&&r.seat!==n.seat){n.seat=ME=r.seat;seatSave(n)} // someone before you left: you moved up a seat (seat 0 = you are now the host)
+  if(r.status==='open'){lobbyRoom();return}
   if(r.state&&r.v>n.v&&!n.busy){n.v=r.v;n.status='playing';LASTMOVE=Date.now();applyState(r.state)}
   else if(n.status==='playing')idleCheck()}
  catch(e){if(NET===n&&(e.status===404||e.status===403)){lobby();$('#lm').innerHTML='<small>The lobby has closed.</small>';return}}
