@@ -872,3 +872,9 @@ html:not(.tablet) #bd{width:min(var(--board-w,56vw),calc((100vh - 340px * var(--
 html.tablet .rot{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;opacity:.85}
 @keyframes rotHint{0%,30%{transform:rotate(0)}60%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait){html.tablet .rot{color:var(--lime);opacity:1}html.tablet .rot svg{animation:rotHint 2.4s ease-in-out infinite}}
+
+/* TABLET: swipes work anywhere on the game screen, so the browser must not scroll or zoom there */
+html.tablet :is(#stage,#logo,#top,#corps,#sec,#deck,#played,#res){touch-action:none}
+/* Cards page (Settings → Cards), every version: always the same size, however many cards the filters leave.
+   The cards start at the top instead of spreading out to fill the space */
+.cpg{height:90vh;align-content:start}

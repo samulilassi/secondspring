@@ -545,7 +545,9 @@ function choose(ci){if(!G||G.phase!=='pick'||G.ps[ME]||!G.offers[ME].includes(ci
  G.seats.forEach((x,i)=>{if(x.bot)G.ps[i]=mk(i,G.offers[i][Math.floor(Math.random()*G.offers[i].length)],true)});
  G.phase='play';G.ti=0;G.cur=order()[0].i;PICKUI=false;
  document.body.className='';closeModal();log('Generation 1 begins');sfx('card');render();runBots()}
-function adv(){while(G.pend.length&&typeof G.pend[0]=='string'&&!valid(G.pend[0]).length)G.pend.shift();render()}
+function adv(){while(G.pend.length&&typeof G.pend[0]=='string'&&!valid(G.pend[0]).length)G.pend.shift();
+ if(TABLET&&typeof G.pend[0]=='string'&&myTurn())$('#hand').classList.remove('open'); // TABLET: a tile to place, so the hand drops down and frees the board
+ render()}
 function clk(i){if(!myTurn()||G.over||!G.pend.length)return;const c=G.cells[i],t=G.pend[0];if(typeof t!='string'||!valid(t).includes(c))return;G.pend.shift();UNDO=null;place(G.ps[ME],c,t);adv()}
 /* a card that hits a rival: you pick which rival */
 function uiRival(i){if(!myTurn()||G.over)return;const it=G.pend[0];if(!it||typeof it=='string'||!it.rv||!G.ps[i]||i===ME)return;G.pend.shift();UNDO=null;hitRival(G.ps[ME],it.rv,it.r,it.n,G.ps[i]);adv()}
@@ -980,7 +982,7 @@ function stdLabel(l){const m=l.match(/^(\d+) (\w+) → (.*)$/);if(!m||!STDRES[m[
 function tabU(h){const bd=($('#cells')||$('#bd')).getBoundingClientRect(),free=(innerWidth-bd.right)/UIS-84-24; // /UIS: the Active cards are zoomed by the auto scale
  const u=Math.max(TABMIN,Math.min(22,(free-10)/20,h/14.6));if(!TABLET)return u;
  const tf=(innerWidth-16-8-bd.right)/.85; // TABLET: the real free width (Active cards sit 16px from the right edge and have zoom .85)
- return Math.max(TABMIN,Math.min(u*1.2,(tf-10)/20))} // TABLET: 20% bigger than before, if they fit
+ return Math.max(TABMIN,Math.min(u*1.44,(tf-10)/20))} // TABLET: 1.44 × the computer formula (20% bigger, twice), if they fit
 const TABMIN=TABLET?9:13.8; // TABLET: Active cards may get smaller on a tablet (tap one to see it big)
 function tabFits(){const t=$('#tab').getBoundingClientRect(),g=$('#gen').getBoundingClientRect(),l=$('#log').getBoundingClientRect();
  return!t.height||(t.bottom<=g.top-8&&t.top>=l.bottom+8&&t.left>=($('#cells')||$('#bd')).getBoundingClientRect().right+8)} // also stay clear of the board
@@ -1027,7 +1029,7 @@ function renderUI(){if(!G||G.phase!=='play'||!G.ps.length)return;const p=G.ps[ME
  /* your Active cards: 4 decks in a 2×2 square; each deck stacks like the old single pile (top card first). Order comes from LAY */
  layoutFix(p);const AH=(Math.max(300,innerHeight/UIS-380)-10)/2, // 2 rows of decks share the height the old pile had
  drawTab=TU=>{const CW=Math.round(TU*10),SH2=TU*14.6, // TU = card size unit
- deck=(acts,n)=>{const k=acts.length,off=k>1?Math.max(40,Math.min(84,(AH-SH2)/(k-1))):0;
+ deck=(acts,n)=>{const k=acts.length,off=k>1?Math.max(TABLET?24:40,Math.min(84,(AH-SH2)/(k-1))):0;
   return`<div class="stk${k?'':' empty'}" data-deck="${n}" data-off="${Math.round(off)}" style="width:${CW}px;height:${Math.round(SH2+(k?k-1:0)*off)}px">${acts.map((id,j)=>{const cd=CARDS[id],ha=!!aparse(id),used=ha&&p.used.includes(id),dis=!ha||used||b||!canAct(p,id);return`<div class="stkw" data-id="${id}" style="--u:${TU}px;top:${Math.round(j*off)}px;z-index:${k-j};--off:${Math.round(off)}px">${cardHTML(cd,p,{used,no:ha&&dis&&!used,tok:p.tok[id]})}<button class="hit${j?'':' full'}" ${dis?'disabled':''} onclick="uiAct(${id})" title="${cd.n}"></button></div>`}).join('')}</div>`};
  $('#tab').innerHTML=LAY.d.some(d=>d.length)?`<div class="decks" style="--tw:${CW}px">${LAY.d.map(deck).join('')}</div>`:''};
  /* start as big as the free space right of the board allows, then shrink step by step (never below 13.8)
@@ -1096,9 +1098,14 @@ function genUpdate(b){const g=$('#gen');
  if(b)holdStop();else if(!HOLD)holdClear(sl)}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#gen .sl');if(!b||e.button||b.disabled)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}holdStart(b)});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,holdStop));
-/* TABLET: swipe up on your hand to open it, swipe down to hide it. Sideways moves still rearrange the cards */
+/* TABLET: swipe up anywhere to open your hand, swipe down to hide it. Sideways moves on the hand still rearrange the cards */
 let SWIPE=null;
-document.addEventListener('pointerdown',e=>{SWIPE=TABLET&&e.target.closest&&e.target.closest('#hand')?{x:e.clientX,y:e.clientY}:null},true);
+/* the swipe can start anywhere on the game screen, except where a move already means something else:
+   rearranging Active cards (#tab), holding the seal (#gen), the settings panel (#set) and any open window (#modal) */
+const swipeOk=t=>TABLET&&G&&G.phase==='play'&&$('#modal').hidden&&t.closest&&!t.closest('#tab,#gen,#set,#modal,#lob,input');
+document.addEventListener('pointerdown',e=>{SWIPE=swipeOk(e.target)?{x:e.clientX,y:e.clientY}:null},true);
+/* TABLET: a tap on the board drops the hand down (the tap still reaches the board, so it can also place a tile) */
+document.addEventListener('click',e=>{if(TABLET&&e.target.closest&&e.target.closest('#bd'))$('#hand').classList.remove('open')});
 document.addEventListener('pointerup',e=>{const s=SWIPE;SWIPE=null;if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dy)<40||Math.abs(dy)<Math.abs(dx))return;
  $('#hand').classList.toggle('open',dy<0);NOCLICK=true;setTimeout(()=>NOCLICK=false,0)},true); // a swipe never opens or plays a card
 document.addEventListener('pointercancel',()=>{SWIPE=null},true);
