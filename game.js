@@ -65,7 +65,10 @@ const SYN={
      Hfc your Fusion Cells don't turn into Biochar   Mfc3 gain 3x the Fusion Cells you have now   Bfc every rival loses all Fusion Cells, you gain half
      Iw4fc each generation +1 Fusion Cell per Wetland on the board (max 4)   Sw take the next card from the deck that places a Wetland
      Y2bc3 discard up to 2 cards from your hand, 3 Biochar each   Fscience.cr2 draw 1: keep it if it is Science, otherwise discard it and gain 2 Cr
-     W{rival.science:D1} trigger when a RIVAL plays a Science card */
+     W{rival.science:D1} trigger when a RIVAL plays a Science card
+     C2 to play this card, also discard 2 other cards from your hand (C2:science = 2 other cards, OR just 1 Science card)
+     A{dc1:Gcr3} an action whose cost is discarding 1 card from your hand   W{discard:Gse2} trigger: each card YOU discard from your hand
+     J1 steal 1 random card from a chosen rival's hand   N1 a chosen rival discards 1 random card from their hand */
 const CARDS=`Ruin Clearance Crew|6|E|recycling||Lr Gsa3|Somebody has to move the rubble.
 Seed Vault Opening|10|E|soil||Gse5 Tso|Frozen for decades, hungry for sunlight.
 Tidal Fusion Reactor|14|B|power fusioncell||Pfc1 Iw4fc|The moon does the heavy lifting.
@@ -77,7 +80,7 @@ Floodplain Restoration|15|B|wildlife soil||Lw Pbc1|Let the river remember where 
 Pollinator Swarm|8|E|wildlife||Gse4 D1|Tiny wings, enormous plans.
 Biochar Kilns|8|B|industry soil||Pbc2 Pfc-1|Burn slow, bury carbon, grow better.
 Nuclear Winter Reversal|24|E|science air||Tco Tco|The long thaw begins today.
-Greenbelt Charter|22|B|settlement||Ls Pcr2 V1|A promise written in grass.
+Greenbelt Charter|25|B|settlement||Ls Pcr2 V1|A promise written in grass.
 Prairie Rewilding Programme|13|B|wildlife air||Lf Pse1|The bison are on their way back.
 Salvage Auctions|5|E|recycling||Gcr6 Gsa2|Going once, going twice, sold for scrap.
 Aquifer Recharge|17|B|science||Lw Pcr1|Patience, drop by drop.
@@ -102,7 +105,7 @@ Compost Network|8|A|soil||A{se2:Gbc3}|Nothing is waste if you wait long enough.
 Heavy Machinery Depot|12|B|industry engine recycling||Psa1 Pre1|Beeps loudly, moves mountains.
 Earth Day Festival|5|E|||Gcr1/t|Every tile a reason to celebrate.
 Hydroponic Skyfarm|14|B|engine||Pse3|Lettuce, but make it vertical.
-Genetic Archive Reboot|26|B|science soil||Pse2 Tso V3|Restore from backup. Fingers crossed.
+Genetic Archive Reboot|26|B|science soil||Pse2 Tso V2|Restore from backup. Fingers crossed.
 Ghost City Rebuild|21|B|recycling settlement||Lr Ls Pcr1|Cozy is a matter of time.
 Weather Control Network|28|E|science engine air||Lw Gse5 Gbc4|Rain on request, sun on Sundays.
 The Great Greening|35|B|soil air||Tso Lw V4|And then, one morning, everything was green.
@@ -149,7 +152,7 @@ Orbital Mirror Fragments|45|B|engine air|co<=8|Tco Tco Pre1 V2|A broken satellit
 Remote Sensing Station|12|B|engine science||Sw D1|Seeing the whole valley at once.
 Seismic Monitoring Grid|13|B|engine science||Pre1 D1|Listening to the ground breathe.
 Copper Wire Harvest|14|B|engine recycling||Gre3 Pre1|Kilometres of it, in every wall.
-Seed Genome Library|16|B|science soil||Pse2 D1|Every seed indexed, every seed loved.
+Seed Genome Library|12|B|science soil||Pse2 D1|Every seed indexed, every seed loved.
 University Ruins Reopened|15|B|science recycling||Lr D2 Pcr1|Lectures resume in Hall B. Mind the hole.
 Climate Observatory|14|B|science air||Pcr1 VC|Measuring the sky's recovery.
 Soil Chemistry Institute|22|B|science soil|syn.science>=2|Tso Pbc1 V1|Dirt, studied seriously.
@@ -183,7 +186,7 @@ Rail Town Revival|26|B|settlement industry||Ls Pcr2|The station clock works agai
 Solar Village|21|B|settlement power|own.p|Ls Pcr2|Every roof a power plant.
 Scavenger Outpost|19|B|settlement recycling||Ls Gsa3|Built from what was lying around.
 Science Commune|25|B|settlement science||Ls D2 V1|Peer review at the dinner table.
-Eco-Arcology|37|B|settlement engine air|co<=7|Ls Pcr3 V3|A city that breathes with the forest.
+Eco-Arcology|42|B|settlement engine air|co<=7|Ls Pcr3 V3|A city that breathes with the forest.
 Floating Harbor Town|25|B|settlement|we>=4|Ls Pcr2 V1|Houses that rise with the water.
 Great Smelting Complex|21|B|industry|own.p2|Psa4 V3|The biggest furnace in the valley, relit.
 Valley Reforestation Act|50|B|soil air|co<=10|Lf Lf Tso V2|Two forests, one law, a whole valley of shade.
@@ -215,7 +218,7 @@ Autonomous Haulers|16|A|engine industry||A{re1:Gsa2,Gcr1}|They drive themselves 
 Recycled Rail Network|26|A|industry engine|syn.industry>=2|A{:Gsa2} Pcr1|Old tracks, new freight.
 Tool Lending Depot|9|A|industry||A{cr1:Gsa1} Gsa2|Return it by Friday, please.
 Heavy Haul Contractors|16|A|industry||A{sa3:Gcr8}|If it fits on a truck, it moves.
-Furnace Heat Exchange|14|A|industry fusioncell||A{sa2:Gfc3}|Waste heat, captured.
+Furnace Heat Exchange|11|A|industry fusioncell||A{sa2:Gfc4}|Waste heat, captured.
 Scrap Metal Sculptors|12|A|industry recycling||A{sa4:tok1} VT1|Art made from the old world's bones.
 Industrial Revival Fund|18|A|industry|syn.industry>=5|W{play.industry:D1}|“Was all this legal? Absolutely not.”
 Drone Maintenance Bay|11|A|engine||K{engine:1}|Spare rotors on every shelf.
@@ -232,7 +235,7 @@ Engine Rebuild Bay|20|A|engine|syn.engine>=3|A{re3:tok1} VT1 Pre1|Every rebuilt 
 Field Laboratory|16|A|science||A{:Fscience.cr2}|A tent, a microscope and endless questions.
 Peer Review Board|10|A|science|syn.science>=2|K{science:1} W{rival.science:D1}|“I’m gonna make him an offer he can’t refuse.”
 Seed Testing Plots|11|A|science soil||W{play.soil:Gse2}|Rows and rows of careful experiments.
-Weather Station Network|14|A|science air||A{cr4:D2}|Tomorrow: clearing skies.
+Weather Station Network|10|A|science air||A{cr3:D2}|Tomorrow: clearing skies.
 Research Grants Office|18|A|science|syn.science>=2|W{play.science:Gcr3}|Funding follows curiosity.
 Archive Restoration|12|A|science recycling||W{play.recycling:D1}|Every ruin hides a notebook.
 Think Tank|22|A|science||A{:D1} VS{syn.science:3}|Ideas, on tap.
@@ -287,7 +290,7 @@ Fusion Breakthrough|10|E|fusioncell science||Gfc8 D1|Stable at last.
 Grid Blackout|12|E|power|own.p|Bfc|Your lights stay on. Theirs don't.
 Salvage Rights Auction|5|E|recycling||Qsa3 Gcr2|The highest bidder takes the scrapyard.
 Leftover Warhead|8|E|||Lx Gsa3|Some things the old world left behind should have stayed buried.
-Scrap Compost Digesters|9|A|recycling soil||A{sa3:Gbc3}|Rust, worms and a lot of patience.
+Scrap Compost Digesters|9|A|recycling soil||A{sa2:Gbc3}|Rust, worms and a lot of patience.
 Scrap-for-Seeds Market|8|A|industry||A{sa3:Gse3}|Two bolts for a bag of beans.
 Rubble Haulers|9|A|industry recycling||A{sa2:Lr}|First the rubble, then the garden.
 Lynx Reintroduction|17|B|wildlife air||Lc V1|Quiet paws in the new pines.
@@ -305,10 +308,10 @@ Fusion Desalination Works|14|A|fusioncell||A{fc6:Lw}|Salt out, marsh in.
 Fusion Data Center|13|A|fusioncell science||A{fc5:D3}|Every answer costs a little sunshine.
 Battery Bank|10|A|fusioncell power||Hfc|Charged today, spent whenever.
 Fusion Overload|7|E|fusioncell power||Mfc3 Pfc-1|Red lights, full power, no regrets.
-Plasma Grow Lamps|11|A|fusioncell soil||A{fc3:Gse4}|Midnight sun for midnight seedlings.
+Plasma Grow Lamps|11|A|fusioncell soil||A{fc2:Gse4}|Midnight sun for midnight seedlings.
 Peat Carbon Bank|12|A|soil||A{bc5:tok1} VT1|Carbon goes in and never comes out.
 Controlled Burn|4|E|soil|own.f|Uf Gbc6 V1|Fire, but on purpose.
-Compost Heap|8|A|soil||A{:Y2bc3}|Yesterday's plans, tomorrow's soil.
+Compost Heap|10|A|soil||A{:Y2bc2}|Yesterday's plans, tomorrow's soil.
 Mycelium Web|9|A|soil||W{anytrack.so:Gse2}|Underground, everyone is connected.
 Grid Authority|16|B|power||VS2{p:1}|Every plant reports to the same desk.
 Fusion Research Supercomputer|24|B|science power|own.p|D4 V2|It thinks faster than it cools.
@@ -319,7 +322,18 @@ Rain Garden Network|8|B|soil||Lw|Every gutter leads to a garden.
 Flooded Quarry|10|E|recycling||Lw Gsa1|The pit filled up and the frogs moved in.
 Cooling Lake Wetlands|12|B|power fusioncell|own.p|Lw Gfc3|Warm water, very happy reeds.
 Bog Rewetting Works|12|A|soil||A{bc7:Lw}|Block the drains and let the bog breathe.
-Heron Sanctuary|10|A|wildlife||W{any.w:Gcr2}|Stand still long enough and the herons return.`.split('\n').map(l=>{const[n,c,y,s,q,f,fl]=l.split('|');return{n,c:+c,y,s:s.split(' ').filter(Boolean),q,f:f.split(' ').filter(Boolean),fl}});
+Heron Sanctuary|10|A|wildlife||W{any.w:Gcr2}|Stand still long enough and the herons return.
+Night Market Heist|7|E|||J1|It was in your pocket a minute ago.
+University Pilot Reactor|8|B|science power||C2:science Lp|Two theses went into the furnace. The reactor hums anyway.
+Scrap Market Broker|10|A|recycling||A{dc1:Gcr3}|Everything has a price. Even that.
+Reactor Fuel Sorting|11|A|fusioncell||A{dc1:Gfc3}|Old blueprints burn surprisingly hot.
+Mulch Shredder|14|A|soil||A{dc2:Tso}|Paper, peel and plans: it's all the same to the worms.
+Grid Overclock|7|B|power||C2 Pfc3|Red lights everywhere. Output doubled.
+Fire Sale Auction|2|E|||C3 Gcr12|Everything must go. Especially the plans.
+Power Survey|14|A|power||A{:Fpower.fc2}|Measure twice, wire once.
+Seed Lottery|12|A|soil||A{:Fsoil.se2}|Plant it and see what comes up.
+Bureaucratic Audit|4|E|||N1|Form 27B is missing. So is your plan.
+Compost Collective|9|A|soil||W{discard:Gse2}|Nothing wasted, everything shared.`.split('\n').map(l=>{const[n,c,y,s,q,f,fl]=l.split('|');return{n,c:+c,y,s:s.split(' ').filter(Boolean),q,f:f.split(' ').filter(Boolean),fl}});
 const D=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -391,7 +405,8 @@ function reqOk(p,cd){const r=cd.q;if(!r)return true;{const o=r.match(/^own\.(\w)
  const m=r.match(/^(co|so|we|syn\.(\w+))(>=|<=)(\d+)$/);if(!m)return true;
  const v=m[2]?(p.sp&&p.sp[m[2]])||0:G.t[m[1]],n=+m[4];return m[3]=='>='?v>=n:v<=n}
 /* a card can be played when its requirement is met, it can be paid for, and every tile it places has a free hex (a ruin card needs a ruin left) */
-const canPlay=(p,cd)=>reqOk(p,cd)&&cd.f.every(t=>t[0]=='L'?valid(t[1],p).length>0:t[0]=='U'?valid('u',p).length>0:true)&&pay(p,cd,0);
+const canPlay=(p,cd)=>reqOk(p,cd)&&cd.f.every(t=>t[0]=='L'?valid(t[1],p).length>0:t[0]=='U'?valid('u',p).length>0:t[0]=='C'?discOk(p,cd,parseInt(t.slice(1)),t.split(':')[1]):true)&&pay(p,cd,0);
+const discOk=(p,cd,n,alt)=>{const o=p.hand.filter(id=>CARDS[id]!==cd);return o.length>=n||(!!alt&&o.some(id=>CARDS[id].s.includes(alt)))}; // C2: you need 2 OTHER cards in hand (C2:science: or 1 Science card)
 const TR0=10; // everyone starts with this terraform rating; only TR gained above it scores victory points
 const score=p=>p.tr-TR0+p.vp+cardVP(p)+G.cells.reduce((s,c)=>c.o===p.i?s+(c.t=='s'?nb(c).filter(n=>n.t=='f'||n.t=='w').length+(c.pb?2*nb(c).filter(n=>n.t=='p').length:0):c.t=='c'?nb(c).filter(n=>n.t=='f'||n.t=='w').length:0):s,0);
 const over=()=>G.t.co==0&&G.t.so>=14&&G.t.we>=9;
@@ -419,7 +434,7 @@ const deal=p=>{if(!p)return deal1();const skip=[];let c=null,n=G.deck.length+((G
 const draw=(p,n)=>{const h=p.hand.length;while(n-->0){const c=deal(p);if(c==null)break;p.hand.push(c)}if(!p.bot&&G&&G.ps[ME]===p)deckAnim(p.hand.length-h)};
 /* card actions: A{fc4:Tco} = pay 4 Fusion Cells, lower CO2 by 1. Once per generation */
 const aparse=id=>{const t=CARDS[id].f.find(t=>t.startsWith('A{'));if(!t)return null;const[c,g]=t.slice(2,-1).split(':');return{c:c?c.split(','):[],g:g.split(',')}};
-const canAct=(p,id)=>{const a=aparse(id);return!!a&&a.c.every(x=>p.res[x.slice(0,2)]>=+x.slice(2))};
+const canAct=(p,id)=>{const a=aparse(id);return!!a&&a.c.every(x=>x.startsWith('dc')?p.hand.length>=+x.slice(2):p.res[x.slice(0,2)]>=+x.slice(2))};
 /* other resources that can pay for a card: Salvage 2 for Industry, Rare mineral 3 for Engine (a corporation's pv can raise that, e.g. Ironvale: Salvage 3) */
 const payWays=(p,cd)=>{const w=[];for(const k of cd.s){const y=SYN[k];if(y&&y.pay&&!w.some(x=>x.r==y.pay))w.push({r:y.pay,v:(p.c.pv&&p.c.pv[y.pay])||y.v})}return w};
 /* how a card is paid: u = resources used, cr = Credits still needed. With no plan it uses as much of the other resources as helps (the old automatic way) */
@@ -429,7 +444,7 @@ function track(p,t){let m=false;if(t=='co'){if(G.t.co>0){G.t.co--;p.tr++;m=true}
 /* triggers on Active cards and corporations: W{play.industry:Gcr2} etc. src = the card that caused it (a card never triggers itself). track.so = you raise Soil */
 function fire(ev,a,src){for(const q of G.ps){if(!q)continue;for(const[id,f]of[...q.tab.map(id=>[id,CARDS[id].f]),['corp',corpFx(q)]]){if(id===src)continue;for(const t of f){if(!t.startsWith('W{'))continue;
  const[w,g]=t.slice(2,-1).split(':'),[k,x]=w.split('.');
- const hit=k=='play'?q===a&&ev.k=='play'&&(x=='E'?ev.cd.y=='E':ev.cd.s.includes(x)):k=='place'?q===a&&ev.k=='place'&&ev.t==x:k=='any'?ev.k=='place'&&ev.t==x:k=='anytrack'?ev.k=='track'&&ev.t==x:k=='track'?q===a&&ev.k=='track'&&ev.t==x:k=='rival'?q!==a&&ev.k=='play'&&ev.cd.s.includes(x):false;
+ const hit=k=='play'?q===a&&ev.k=='play'&&(x=='E'?ev.cd.y=='E':ev.cd.s.includes(x)):k=='place'?q===a&&ev.k=='place'&&ev.t==x:k=='any'?ev.k=='place'&&ev.t==x:k=='anytrack'?ev.k=='track'&&ev.t==x:k=='track'?q===a&&ev.k=='track'&&ev.t==x:k=='rival'?q!==a&&ev.k=='play'&&ev.cd.s.includes(x):k=='discard'?q===a&&ev.k=='discard':false;
  if(hit)run(q,g.split(','),id)}}}}
 /* cards that hit a rival: Q steals, X takes resources away, Z takes production away. You choose the rival; bots pick the one with the most */
 function rival(p,a,r,n){const rs=G.ps.filter(x=>x&&x!==p);if(!rs.length)return;
@@ -439,6 +454,8 @@ function hitRival(p,a,r,n,t){if(a=='Z')t.pr[r]=Math.max(Math.min(0,t.pr[r]),t.pr
 function q(p,t){if(p.bot){const c=bpick(p,t);if(c)place(p,c,t)}else G.pend.push(t)}
 /* runs effects; id = the card they come from (needed for tokens). Actions, triggers, discounts and game-end points are skipped here */
 function run(p,f,id){for(const k of f){const a=k[0],b=k.slice(1);
+ if(a=='C'){const[n,x]=b.split(':');discardCost(p,+n,'',CARDS[id]?CARDS[id].n:'',x||'');continue} // C2: discard 2 other cards (C2:science = or just 1 Science card)
+ if(a=='J'||a=='N'){handRival(p,a,+b);continue} // J1 steal / N1 make a rival discard, a random card from their hand
  if(k.startsWith('tok')){p.tok[id]=(p.tok[id]||0)+ +k.slice(3)}
  else if(a=='P')p.pr[b.slice(0,2)]+=+b.slice(2);
  else if(a=='G'){const m=b.match(/^(\w\w)(-?\d+)(\/t)?$/);p.res[m[1]]+=+m[2]*(m[3]?G.cells.filter(c=>c.t&&c.t!='R'&&c.o===p.i).length:1)}
@@ -448,15 +465,31 @@ function run(p,f,id){for(const k of f){const a=k[0],b=k.slice(1);
  else if(a=='M'){const r=b.slice(0,2);p.res[r]+=+b.slice(2)*Math.max(0,p.res[r])} // Mfc3: gain 3x the Fusion Cells you have now
  else if(a=='B')blackout(p,b) // Bfc: every rival loses all of it, you gain half
  else if(a=='S')seek(p,b) // Sw: take the next card from the deck that places that tile
- else if(a=='F')gamble(p,b) // Fscience.cr2: draw 1, keep it if Science, otherwise discard it for 2 Cr
+ else if(a=='F')gamble(p,b,id) // Fscience.cr2: draw 1, keep it if Science, otherwise discard it for 2 Cr
  else if(a=='Y'){const m=b.match(/^(\d+)(\w\w)(\d+)$/);compost(p,+m[1],m[2],+m[3])}}} // Y2bc3: discard up to 2 cards, 3 Biochar each
 /* new card effects (Grid Blackout, Remote Sensing Station, Field Laboratory, Compost Heap) */
 function blackout(p,r){let n=0;for(const t of G.ps)if(t&&t!==p){n+=t.res[r];t.res[r]=0}p.res[r]+=Math.floor(n/2);log(`${lname(p)}: blackout, rivals lost ${n} ${R[r]}`)}
 const placesTile=(id,t)=>CARDS[id].f.some(x=>x=='L'+t||x.includes(':L'+t+'}')||x.includes(':L'+t+','));
 function seek(p,t){for(const pile of[G.deck,G.disc])for(let i=pile.length-1;i>=0;i--)if(placesTile(pile[i],t)){const id=pile.splice(i,1)[0];p.hand.push(id);log(`${lname(p)} found ${clink(id)}`);if(!p.bot&&G.ps[ME]===p)deckAnim(1);return}}
-function gamble(p,b){const[x,g]=b.split('.'),c=deal1();if(c==null)return;if(CARDS[c].s.includes(x)){p.hand.push(c);if(!p.bot&&G.ps[ME]===p)deckAnim(1);log(`${lname(p)} kept ${clink(c)}`)}else{G.disc.push(c);p.res[g.slice(0,2)]+=+g.slice(2);log(`${lname(p)} discarded ${clink(c)}`)}}
+function gamble(p,b,src){const[x,g]=b.split('.'),c=deal1();if(c==null)return;anim({k:'F',p:p.i,id:c,ok:CARDS[c].s.includes(x),g,src});if(CARDS[c].s.includes(x)){p.hand.push(c);if(!p.bot&&G.ps[ME]===p)deckAnim(1);log(`${lname(p)} kept ${clink(c)}`)}else{G.disc.push(c);p.res[g.slice(0,2)]+=+g.slice(2);log(`${lname(p)} discarded ${clink(c)}`)}}
 function compost(p,n,r,v){if(!p.hand.length)return;if(p.bot){const ids=[...p.hand].sort((a,b)=>bv(p,a)-bv(p,b)).slice(0,Math.min(n,Math.max(0,p.hand.length-3)));compostDo(p,ids,r,v)}else G.pend.push({dc:n,r,v})}
-function compostDo(p,ids,r,v){for(const id of ids){const i=p.hand.indexOf(id);if(i>=0){p.hand.splice(i,1);G.disc.push(id);p.res[r]+=v}}if(ids.length)log(`${lname(p)} composted ${ids.length} card${ids.length>1?'s':''}`)}
+function compostDo(p,ids,r,v,sci){let n=0,hit=false;for(const id of ids){const i=p.hand.indexOf(id);if(i>=0){p.hand.splice(i,1);G.disc.push(id);n++;if(r)p.res[r]+=v;if(sci&&CARDS[id].s.includes(sci))hit=true}}
+ if(n)log(`${lname(p)} ${r?'composted':'discarded'} ${n} card${n>1?'s':''}`);for(let k=0;k<n;k++)fire({k:'discard'},p);
+ if(hit){draw(p,1);log(`${lname(p)} drew 1 card (a ${SYN[sci].n} card was discarded)`)}}
+/* a discard that is a COST (C2, A{dc1:...}): exactly n cards. Bots throw away their least useful cards */
+function discardCost(p,n,sci,why,alt){n=Math.min(n,p.hand.length);if(!n)return;
+ if(p.bot){const low=ids=>[...ids].sort((a,b)=>bv(p,a)-bv(p,b)),s=alt?p.hand.filter(id=>CARDS[id].s.includes(alt)):[];
+  compostDo(p,s.length?low(s).slice(0,1):low(p.hand).slice(0,n),'',0,sci);return} // bots pay with 1 Science card when they can
+ G.pend.push({dc:n,ex:1,sci,why,alt})}
+const discDone=(p,it)=>{const need=Math.min(it.dc,p.hand.length);return CSEL.length==need||(!!it.alt&&CSEL.length==1&&CARDS[CSEL[0]].s.includes(it.alt))}; // the chosen cards pay the cost
+/* Night Market Heist (J) and Bureaucratic Audit (N): a random card from a rival's hand. You choose the rival; bots pick the one with the most cards */
+function handRival(p,a,n){const rs=G.ps.filter(x=>x&&x!==p);if(!rs.length)return;
+ if(p.bot){const t=rs.reduce((b,x)=>x.hand.length>b.hand.length?x:b);for(let k=0;k<n;k++)handHit(p,a,t,Math.floor(Math.random()*t.hand.length))}else G.pend.push({rv:a,n})}
+function handHit(p,a,t,i){if(!t.hand.length){log(`${lname(t)} had no cards to ${a=='J'?'steal':'lose'}`);return null}const before=t.hand.length,id=t.hand.splice(i,1)[0];
+ if(a=='J'){p.hand.push(id);log(`${lname(p)} stole a card from ${lname(t)}`)}else{G.disc.push(id);log(`${lname(t)} discarded ${clink(id)} (${lname(p)})`)}
+ anim({k:a,p:p.i,t:t.i,id,n:before});return id}
+/* shared animation events: every player's browser shows the new ones (Field Laboratory checks, steals) */
+function anim(e){G.anim=[...(G.anim||[]).slice(-7),{...e,s:G.aseq=(G.aseq||0)+1}]}
 function place(p,c,t){
  if(t=='u'){c.t=null;c.o=null} // Controlled Burn: your Forest is removed, the hex is empty again
  else if(t=='x'){c.t='R';c.o=null} // a bomb: the hex becomes a Ruin that nobody owns
@@ -473,7 +506,7 @@ function play(p,hi,plan){const id=p.hand[hi],cd=CARDS[id];pay(p,cd,1,plan);p.han
  for(const k of cd.s)p.sp[k]=(p.sp[k]||0)+1; // synergy cards played, for requirements and scoring
  G.pl=[...(G.pl||[]).slice(-7),{s:G.pseq=(G.pseq||0)+1,p:p.i,id}]; // recent plays (shared online), so other players can be shown the card
  log(`${lname(p)} played ${clink(id)}`);sfx('card');run(p,cd.f.filter(t=>!/^([AWK]\{|VS|VT)/.test(t)),id);fire({k:'play',cd},p,id)}
-function act(p,id){if(p.used.includes(id)||!canAct(p,id))return;const a=aparse(id);for(const x of a.c)p.res[x.slice(0,2)]-=+x.slice(2);p.used.push(id);run(p,a.g,id);sfx('card')}
+function act(p,id){if(p.used.includes(id)||!canAct(p,id))return;const a=aparse(id);for(const x of a.c)if(x.startsWith('dc'))discardCost(p,+x.slice(2),'',CARDS[id].n);else p.res[x.slice(0,2)]-=+x.slice(2);p.used.push(id);run(p,a.g,id);sfx('card')}
 const STD={
 f:{l:'8 Seeds → Forest',ok:p=>p.res.se>=8,go:p=>{p.res.se-=8;q(p,'f')}},
 so:{l:'8 Biochar → +1 Soil',ok:p=>p.res.bc>=8&&G.t.so<14,go:p=>{p.res.bc-=8;track(p,'so')}}};
@@ -486,7 +519,8 @@ function val(cd){const L=Math.min(7,Math.max(1,13-G.gen));let v=0;
   else if(k.startsWith('VS'))v+=6;else if(k.startsWith('VT'))v+=3;
   else if(a=='P')v+=W[b.slice(0,2)]*n*L*.55;else if(a=='G')v+=W[b.slice(0,2)]*n*(b.endsWith('/t')?5:1)*.8;
   else if(a=='T')v+=(b=='co'?G.t.co>0:b=='so'?G.t.so<14:G.t.we<9)?5:0;else if(a=='L')v+={f:5,w:5,s:4,p:3,c:2.5,r:2,x:1,z:5}[b];else if(a=='D')v+=+b*1.5;else if(a=='V')v+=+b*3;
-  else if(a=='Q'||a=='X'||a=='Z')v+=W[b.slice(0,2)]*n*(a=='Z'?2:.7)+1;else v+=1}
+  else if(a=='Q'||a=='X'||a=='Z')v+=W[b.slice(0,2)]*n*(a=='Z'?2:.7)+1;
+  else if(a=='C')v-=parseInt(b)*.3;else if(a=='J')v+=3;else if(a=='N')v+=1.5;else v+=1}
  return v}
 /* a bot keeps the best cards it sees: 5 of 10 at the start, 3 of 5 each generation (p.keep says how many) */
 const bv=(p,id)=>val(CARDS[id])/(1+cost(p,CARDS[id])/12);
@@ -550,13 +584,14 @@ function adv(){while(G.pend.length&&typeof G.pend[0]=='string'&&!valid(G.pend[0]
  render()}
 function clk(i){if(!myTurn()||G.over||!G.pend.length)return;const c=G.cells[i],t=G.pend[0];if(typeof t!='string'||!valid(t).includes(c))return;G.pend.shift();UNDO=null;place(G.ps[ME],c,t);adv()}
 /* a card that hits a rival: you pick which rival */
-function uiRival(i){if(!myTurn()||G.over)return;const it=G.pend[0];if(!it||typeof it=='string'||!it.rv||!G.ps[i]||i===ME)return;G.pend.shift();UNDO=null;hitRival(G.ps[ME],it.rv,it.r,it.n,G.ps[i]);adv()}
+function uiRival(i){if(!myTurn()||G.over)return;const it=G.pend[0];if(!it||typeof it=='string'||!it.rv||!G.ps[i]||i===ME)return;if(it.rv=='J'||it.rv=='N')return heistUI(i);G.pend.shift();UNDO=null;hitRival(G.ps[ME],it.rv,it.r,it.n,G.ps[i]);adv()}
 /* Compost Heap: choose up to n cards from your hand to discard */
 let CSEL=[];
 function compostUI(){const p=G.ps[ME],it=G.pend[0];if(!it||!it.dc||!myTurn())return;CSEL=CSEL.filter(x=>p.hand.includes(x));
+ if(it.ex){const need=Math.min(it.dc,p.hand.length),what=it.alt?`1 ${SYN[it.alt].n} card or ${need} cards`:`${need} card${need>1?'s':''}`;return modal(`<div class="drf"><h2>Discard ${what}</h2><p>${it.why?`${esc(it.why)} costs ${what} from your hand.`:''}${it.sci?` If one of them is ${SYN[it.sci].n}, you draw 1 card.`:''}</p><div class="pcg">${p.hand.map(id=>`<div class="pcw${CSEL.includes(id)?' sel':''}" onclick="cpTog(${id})">${cardHTML(CARDS[id],p,{})}</div>`).join('')}</div><button class="pri" ${discDone(p,it)?'':'disabled'} onclick="cpDo()">${it.alt?`Discard ${CSEL.length}`:`Discard ${CSEL.length} / ${need}`}</button></div>`)}
  modal(`<div class="drf"><h2>Compost up to ${it.dc} card${it.dc>1?'s':''}</h2><p>Each card you choose goes to the discard pile and gives you ${it.v} ${resIcon(it.r)}.</p><div class="pcg">${p.hand.map(id=>`<div class="pcw${CSEL.includes(id)?' sel':''}" onclick="cpTog(${id})">${cardHTML(CARDS[id],p,{})}</div>`).join('')}</div><button class="pri" onclick="cpDo()">Compost ${CSEL.length}${CSEL.length?` · +${CSEL.length*it.v}${resIcon(it.r)}`:''}</button></div>`)}
 function cpTog(id){const it=G.pend[0];if(!it||!it.dc)return;if(CSEL.includes(id))CSEL=CSEL.filter(x=>x!==id);else if(CSEL.length<it.dc)CSEL.push(id);compostUI()}
-function cpDo(){const p=G.ps[ME],it=G.pend[0];if(!it||!it.dc||!myTurn())return;G.pend.shift();UNDO=null;compostDo(p,CSEL,it.r,it.v);CSEL=[];closeModal();adv()}
+function cpDo(){const p=G.ps[ME],it=G.pend[0];if(!it||!it.dc||!myTurn())return;if(it.ex&&!discDone(p,it))return;G.pend.shift();UNDO=null;compostDo(p,CSEL,it.r,it.v,it.sci);CSEL=[];closeModal();adv()}
 /* at the start you see 10 cards and keep 5, each generation you see 5 and keep 3; the rest go to the discard pile */
 let DSEL=[];
 function draftUI(){const p=G.ps[ME];if(!p.draft||!p.draft.length)return;const need=Math.min(p.keep||3,p.draft.length);DSEL=DSEL.filter(x=>p.draft.includes(x));
@@ -595,11 +630,45 @@ let SEEN={k:null,s:0},RQ=[],RBUSY=false; // SEEN = last play already handled, RQ
 function oppPlays(){if(!G||!G.ps.length)return;const k=G.code||'solo',mx=G.pseq||0;
  if(SEEN.k!==k||mx<SEEN.s){SEEN={k,s:mx};return} // a new or just-joined game: don't replay older cards
  for(const e of G.pl||[])if(e.s>SEEN.s&&e.p!==ME)RQ.push(e);SEEN.s=mx;nextReveal()}
-function nextReveal(){if(RBUSY||!RQ.length)return;const e=RQ.shift(),p=G&&G.ps[e.p],cd=CARDS[e.id];if(!p||!cd)return nextReveal();RBUSY=true;
+function nextReveal(){if(RBUSY||!RQ.length)return;const e=RQ.shift();if(e.k)return animShow(e);const p=G&&G.ps[e.p],cd=CARDS[e.id];if(!p||!cd)return nextReveal();RBUSY=true;
  const el=document.createElement('div');el.className='orv'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' still':'');
  el.style.cssText=`--c:${PC[p.i]};--ms:${REVEAL_MS}ms`;el.innerHTML=`<div class="orb"><b>${lname(p)}</b> played</div><div class="pcw">${cardHTML(cd,p)}</div>`;document.body.append(el);
  setTimeout(()=>{el.remove();RBUSY=false;nextReveal()},REVEAL_MS)}
 /* right click on your hand: sort by cost → type → time in hand */
+/* ---------- ANIMATIONS: Field Laboratory checks / crosses, Night Market Heist and Bureaucratic Audit ---------- */
+let ASEEN={k:null,s:0};
+const ANIM_MS=1800,STEAL_MS=3200;
+const CHECK='<svg class="amk ok" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 54 L42 75 L82 28"/></svg>',CROSS='<svg class="amk no" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 24 L76 76 M76 24 L24 76"/></svg>';
+const backs=n=>Array.from({length:n},(_,i)=>`<div class="hbk" style="--i:${i}"><div class="cb">${CBACK}</div></div>`).join('');
+/* new animation events from the shared game state go into the same queue as the card reveals, so nothing overlaps */
+function animPlays(){if(!G||!G.ps.length)return;const k=G.code||'solo',mx=G.aseq||0;
+ if(ASEEN.k!==k||mx<ASEEN.s){ASEEN={k,s:mx};return}
+ for(const e of G.anim||[])if(e.s>ASEEN.s&&(e.k=='F'||e.t===ME))RQ.push(e);ASEEN.s=mx;nextReveal()}
+function animShow(e){const p=G&&G.ps[e.p];if(!p)return nextReveal();RBUSY=true;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const el=document.createElement('div');el.className='orv anx'+(still?' still':'');let ms=ANIM_MS;
+ if(e.k=='F'){const mine=e.p===ME,cd=CARDS[e.id];el.style.cssText=`--c:${PC[p.i]};--ms:${ms}ms`;
+  el.innerHTML=`<div class="orb"><b>${lname(p)}</b> · ${esc(e.src!=null&&CARDS[e.src]?CARDS[e.src].n:'Research')}</div><div class="amc">${mine?`<div class="pcw">${cardHTML(cd,p)}</div>`:`<div class="hbk solo"><div class="cb">${CBACK}</div></div>`}${e.ok?CHECK:CROSS}${e.ok?'':`<span class="amg">+${e.g.slice(2)} ${resIcon(e.g.slice(0,2))}</span>`}</div>`}
+ else{ms=STEAL_MS;const me=G.ps[ME];el.style.cssText=`--c:${PC[p.i]};--ms:${ms}ms`;
+  el.innerHTML=`<div class="orb"><b>${lname(p)}</b> ${e.k=='J'?'is stealing a card from you!':'makes you discard a card!'}</div><div class="hrow vic" style="--n:${e.n}">${backs(e.n)}</div>`;
+  if(!still)setTimeout(()=>{const b=el.querySelectorAll('.hbk');shuffleBacks(b);setTimeout(()=>{const pick=b[Math.floor(Math.random()*b.length)];if(pick){pick.classList.add('took');pick.innerHTML=`<div class="pcw">${cardHTML(CARDS[e.id],me||p)}</div>`}},1000)},250)}
+ document.body.append(el);setTimeout(()=>{el.remove();RBUSY=false;nextReveal()},ms)}
+/* the card backs swap places a few times */
+function shuffleBacks(b){const n=b.length;if(n<2)return;for(let r=0;r<3;r++)setTimeout(()=>{const o=[...Array(n).keys()].sort(()=>Math.random()-.5);b.forEach((x,i)=>x.style.setProperty('--to',o[i]-i))},r*280)}
+/* Night Market Heist / Bureaucratic Audit: the rival's hand face down, shuffled, you pick one */
+let HEIST=null;
+function heistUI(ti){if(HEIST)return;const p=G.ps[ME],t=G.ps[ti],it=G.pend[0];if(!it||!t)return;
+ if(!t.hand.length){G.pend.shift();UNDO=null;log(`${lname(t)} had no cards to ${it.rv=='J'?'steal':'lose'}`);adv();return}
+ HEIST={ti,a:it.rv,done:false};
+ modal(`<div class="drf hst" style="--c:${PC[t.i]}"><h2>${it.rv=='J'?'Steal a card from':'Make them discard:'} ${esc(pname(t))}</h2><p>Shuffling their hand…</p><div class="hrow" style="--n:${t.hand.length}">${backs(t.hand.length)}</div></div>`);
+ const b=document.querySelectorAll('#modal .hbk'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ready=()=>{if(!HEIST)return;const h=document.querySelector('#modal .hst p');if(h)h.textContent='Pick a card';document.querySelectorAll('#modal .hbk').forEach(x=>{x.classList.add('pk');x.onclick=()=>heistPick(x)})};
+ if(still)ready();else{shuffleBacks(b);setTimeout(ready,950)}}
+function heistPick(el){if(!HEIST||HEIST.done)return;const p=G.ps[ME],t=G.ps[HEIST.ti],it=G.pend[0];if(!it||!t)return;HEIST.done=true;
+ G.pend.shift();UNDO=null;const id=handHit(p,HEIST.a,t,Math.floor(Math.random()*t.hand.length)); // the backs were shuffled, so the pick is random
+ document.querySelectorAll('#modal .hbk').forEach(x=>{x.onclick=null;x.classList.remove('pk')});
+ if(id!=null){el.classList.add('took');el.innerHTML=`<div class="pcw">${cardHTML(CARDS[id],p)}</div>`}
+ const h=document.querySelector('#modal .hst p');if(h)h.textContent=HEIST.a=='J'?'Into your hand':'Discarded';
+ const a=HEIST.a;setTimeout(()=>{HEIST=null;closeModal();if(a=='J')deckAnim(1);adv()},1500)}
 const HSORTS=['time in hand','cost','type','custom']; // 'custom' = the order you dragged your hand into
 /* YOUR LAYOUT: which of your 4 Active decks each card is in (top card first) and your custom hand order.
    Saved only in this browser (localStorage), never in the shared game G, so other players never see it. */
@@ -955,6 +1024,9 @@ const tileIc=t=>`<span class="tl"><img src="tile-art/${TFILE[t]}.png" alt="${LN[
 const TKN='<span class="tkn" title="Token on this card"></span>';
 /* one effect as card symbols */
 function fx1(t){const a=t[0],b=t.slice(1);let m;
+ if(a=='C'){const[n,x]=b.split(':');return x?`<span class="ef nb"><span class="tx">Discard</span><span class="n">1</span>${synIc(x)}<span class="tx">or</span><span class="n">${n}</span>${CARDIC}</span>`:`<span class="ef nb"><span class="tx">Discard</span><span class="n">${n}</span>${CARDIC}<span class="tx">to play</span></span>`}
+ if(a=='J')return`<span class="ef"><span class="tx">Steal</span><span class="n">${b}</span>${CARDIC}<span class="tx">at random from a rival</span></span>`;
+ if(a=='N')return`<span class="ef"><span class="tx">A rival discards</span><span class="n">${b}</span>${CARDIC}<span class="tx">at random</span></span>`;
  if(t.startsWith('tok'))return`<span class="ef"><span class="n">+${t.slice(3)}</span>${TKN}</span>`;
  if(a=='P'){const n=b.slice(2);return efR(n>0?'+':'',n,b.slice(0,2),1)}
  if(a=='G'){m=b.match(/^(\w\w)(-?\d+)(\/t)?$/);return m[3]?`<span class="ef"><span class="n">+${m[2]}</span>${resIcon(m[1])}<span class="tx">per tile you own</span></span>`:efR('+',m[2],m[1],0)}
@@ -974,9 +1046,9 @@ function fx1(t){const a=t[0],b=t.slice(1);let m;
  if(a=='H')return`<span class="ef">${resIcon(b)}<span class="tx">never become</span>${resIcon('bc')}</span>`;
  if(m=t.match(/^I(\w)(\d+)(\w\w)$/))return`<span class="ef"><span class="n">+1</span>${resIcon(m[3])}<span class="tx">per</span>${tileIc(m[1])}</span><span class="ef sub"><span class="tx">each generation, max ${m[2]}</span></span>`;
  if(t=='VC')return`<span class="ef"><span class="tx">Per full track:</span>${tIcon('co')}<span class="n">1</span>${tIcon('so')}<span class="n">1</span>${tIcon('we')}<span class="n">2</span><span class="tx">VP</span></span>`;
- if(t.startsWith('A{')){const[c,g]=t.slice(2,-1).split(':');return`<span class="ef act${c?'':' free'}"><span class="tx">${c?'Action':'Action:'}</span>${c?c.split(',').map(x=>`<span class="n">${x.slice(2)}</span>${resIcon(x.slice(0,2))}`).join('')+'<span class="tx">→</span>':''}${g.split(',').map(fx1).join('')}</span>`}
+ if(t.startsWith('A{')){const[c,g]=t.slice(2,-1).split(':');return`<span class="ef act${c?'':' free'}"><span class="tx">${c?'Action':'Action:'}</span>${c?c.split(',').map(x=>x.startsWith('dc')?`<span class="tx">discard</span><span class="n">${x.slice(2)}</span>${CARDIC}`:`<span class="n">${x.slice(2)}</span>${resIcon(x.slice(0,2))}`).join('')+'<span class="tx">→</span>':''}${g.split(',').map(fx1).join('')}</span>`}
  if(t.startsWith('W{')){const[w,g]=t.slice(2,-1).split(':'),[k,x]=w.split('.');
-  const l=k=='play'?(x=='E'?'<span class="tx">When you play an Event</span>':`<span class="tx">When you play</span>${synIc(x)}`):k=='place'?`<span class="tx">When you place</span>${tileIc(x)}`:k=='any'?`<span class="tx">When anyone places</span>${tileIc(x)}`:k=='rival'?`<span class="tx">When a rival plays</span>${synIc(x)}`:`<span class="tx">When anyone ${x=='co'?'lowers':'raises'}</span>${tIcon(x)}`;
+  const l=k=='play'?(x=='E'?'<span class="tx">When you play an Event</span>':`<span class="tx">When you play</span>${synIc(x)}`):k=='place'?`<span class="tx">When you place</span>${tileIc(x)}`:k=='any'?`<span class="tx">When anyone places</span>${tileIc(x)}`:k=='rival'?`<span class="tx">When a rival plays</span>${synIc(x)}`:k=='discard'?`<span class="tx">When you discard a card</span>`:`<span class="tx">When anyone ${x=='co'?'lowers':'raises'}</span>${tIcon(x)}`;
   return`<span class="ef">${l}<span class="tx">:</span>${g.split(',').map(fx1).join('')}</span>`}
  if(m=t.match(/^K\{(\w+):(\d+)\}$/))return`<span class="ef">${m[1]=='all'?'<span class="tx">All your cards</span>':`${synIc(m[1])}<span class="tx">cards</span>`}<span class="tx">cost</span><span class="n">−${m[2]}</span></span>`;
  if(m=t.match(/^VS(\d*)\{(.+):(\d+)\}$/))return`<span class="ef"><span class="tx">Game end</span><span class="n">${m[1]||1}</span><span class="tx">VP per</span>${+m[3]>1?`<span class="n">${m[3]}</span>`:''}${m[2].startsWith('syn.')?synIc(m[2].slice(4))+'<span class="tx">played</span>':tileIc(m[2])}</span>`;
@@ -996,7 +1068,7 @@ const synHTML=cd=>cd.s.length?`<span class="ctr">${cd.s.filter(k=>SYN[k]).map(k=
 const CARD_SCENES=['ui/card-bg-1.jpg','ui/card-bg-2.jpg','ui/card-bg-3.jpg'];
 function cardBg(n){let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return`--cbg:url(${CARD_SCENES[h%CARD_SCENES.length]});--cbx:${(h>>3)%101}%;--cby:${(h>>11)%101}%;`}
 function cardHTML(cd,p,o={}){const c=SHOWDISC&&!o.full&&G&&p===G.ps[ME]?cost(p,cd):cd.c,s=slug(cd.n),v=cd.f.find(t=>/^V-?\d+$/.test(t)),vp=v?v.slice(1):'',rq=cd.q?`<em class="crq${G&&p.tab&&!reqOk(p,cd)?' bad':''}" title="${reqTxt(cd)}">${reqHTML(cd)}</em>`:'';
- const cx=cd.f.reduce((n,t)=>n+(/^V-?\d+$/.test(t)?0:/^([AWK]\{|VS|VT|VC|[QXZ])/.test(t)?3:1),0); // long effect text gets smaller type so it fits
+ const cx=cd.f.reduce((n,t)=>n+(/^V-?\d+$/.test(t)?0:/^([AWK]\{|VS|VT|VC|[QXZ]|C\d+:)/.test(t)?3:1),0); // long effect text gets smaller type so it fits
  return`<div class="pc ${cd.y}${vp?' hv':''}${cx>=6?' lf2':cx>=4?' lf':''}${o.no?' no':''}${o.used?' used':''}" style="${cardBg(cd.n)}${o.st||''}"><span class="ix">${c}</span>${synHTML(cd)}<div class="csp"><div class="cty"><b>${{E:'Event',B:'Build',A:'Active'}[cd.y]}</b></div></div><div class="ccl"><div class="art"><div class="cai">${IMGX[s]?'':`<img src="cards/${s}.png" alt="" onerror="IMGX['${s}']=1;this.remove()">`}</div>${rq}${o.tok?`<em class="ctk" title="Tokens on this card">${TKN}<b>${o.tok}</b></em>`:''}${o.need?'<em class="cnc">Need Credits</em>':''}</div><div class="cpl"><h4>${cd.n}</h4></div><div class="fx">${fxHTML({...cd,f:cd.f.filter(t=>!/^V-?\d+$/.test(t))})}</div><div class="cbt"><p class="cds">${esc(cd.fl||'')}</p>${vp?`<span class="cwv">${WREATH}<b>${vp}</b></span>`:''}</div></div></div>`}
 const cardsGrid=(p,ids=p.tab)=>ids.length?`<div class="pcg">${ids.map(id=>`<div class="pcw">${cardHTML(CARDS[id],p,{used:p.used.includes(id),tok:(p.tok||{})[id]})}</div>`).join('')}</div>`:'<div class="none">No cards played yet.</div>';
 function dismiss(){$('#modal').onclick=e=>{if(e.target.id=='modal')closeModal()}}
@@ -1045,7 +1117,7 @@ function tabU(h){const bd=($('#cells')||$('#bd')).getBoundingClientRect(),free=(
 const TABMIN=TABLET?9:13.8; // TABLET: Active cards may get smaller on a tablet (tap one to see it big)
 function tabFits(){const t=$('#tab').getBoundingClientRect(),g=$('#gen').getBoundingClientRect(),l=$('#log').getBoundingClientRect();
  return!t.height||(t.bottom<=g.top-8&&t.top>=l.bottom+8&&t.left>=($('#cells')||$('#bd')).getBoundingClientRect().right+8)} // also stay clear of the board
-function render(){autoKeep();renderUI();share();oppPlays()}
+function render(){autoKeep();renderUI();share();oppPlays();animPlays()}
 function renderUI(){if(!G||G.phase!=='play'||!G.ps.length)return;const p=G.ps[ME],b=busy();
  const sgm=(n,t)=>Array.from({length:t},(_,i)=>`<i class="${i<n?'on':i==n?'nxt':''}"></i>`).join(''),
  ck='<svg class="ck" viewBox="0 0 14 14"><circle cx="7" cy="7" r="7" fill="#b9de8c"/><path d="M3.8 7.3l2.2 2.2 4.2-4.6" stroke="#14260f" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1081,7 +1153,8 @@ function renderUI(){if(!G||G.phase!=='play'||!G.ps.length)return;const p=G.ps[ME
  $('#played').innerHTML=`<div class="pile">${pl?Array.from({length:Math.min(4,pl)},()=>'<div class="cb pl"><b>Played</b></div>').join('').replace(/<b>Played<\/b><\/div>$/,'<b>Played</b><span class="pn">'+pl+'</span></div>'):'<div class="cb empty"></div>'}</div><small>${pl} played</small>`;
  $('#log').innerHTML=G.log.join('<br>');
  const a=$('#ask'),p0=G.pend[0];a.hidden=!G.pend.length||!myTurn();a.innerHTML=!G.pend.length?'':typeof p0=='string'?`Place: ${LN[p0]} · glowing hexes are the best spots, any outlined hex works${UNDO?'<button class="undo" onclick="undo()">Undo</button>':''}`
-  :p0.dc?`Compost: choose up to ${p0.dc} cards from your hand, ${p0.v} ${R[p0.r]} each<button class="undo" onclick="compostUI()">Choose cards</button>`
+  :p0.dc?(p0.ex?`Discard ${p0.alt?`1 ${SYN[p0.alt].n} card or ${p0.dc} cards`:`${p0.dc} card${p0.dc>1?'s':''}`} from your hand<button class="undo" onclick="compostUI()">Choose cards</button>`:`Compost: choose up to ${p0.dc} cards from your hand, ${p0.v} ${R[p0.r]} each<button class="undo" onclick="compostUI()">Choose cards</button>`)
+  :p0.rv=='J'||p0.rv=='N'?`${p0.rv=='J'?'Steal a random card from':'Make a rival discard a random card:'} · choose the rival:${G.ps.filter(x=>x&&x.i!==ME).map(x=>`<button class="undo" onclick="uiRival(${x.i})">${esc(pname(x))} · ${x.hand.length}</button>`).join('')}`
   :`${{Q:'Steal up to',X:'A rival loses up to',Z:'A rival loses'}[p0.rv]} ${p0.n} ${R[p0.r]}${p0.rv=='Z'?' production':''} · choose the rival:${G.ps.filter(x=>x&&x.i!==ME).map(x=>`<button class="undo" onclick="uiRival(${x.i})">${esc(pname(x))}</button>`).join('')}`;
  if(p0&&p0.dc&&myTurn()&&document.querySelector('#modal').hidden)compostUI(); // Compost Heap opens its card picker
  if(G.cur===ME&&LASTCUR!==undefined&&LASTCUR!==ME&&myTurn())sfx('turn');LASTCUR=G.cur;

@@ -946,3 +946,27 @@ html:not(.tablet) .lobr{width:min(780px,92vw / var(--ui,1))}
 .crd a{color:var(--lime);font-weight:600;text-decoration:none}.crd a:hover{text-decoration:underline}
 .crd .fi{display:inline-block;width:18px;height:12px;margin-left:6px;vertical-align:-1px;border-radius:2px;background:linear-gradient(90deg,#0000 5px,#1b4fa0 5px 8px,#0000 8px),linear-gradient(#fff 4.5px,#1b4fa0 4.5px 7.5px,#fff 7.5px)}
 .crd .pri{justify-self:end;margin-top:6px}
+
+/* ---------- v1.03 ANIMATIONS: Field Laboratory check / cross, Night Market Heist and Bureaucratic Audit ---------- */
+.anx .amc{position:relative;display:grid;place-items:center;animation:orvcard var(--ms) cubic-bezier(.2,.9,.3,1.15) both}
+.anx .amc .pcw{--u:min(20px,3.2vh);animation:none}
+.amk{position:absolute;width:62%;max-width:170px;fill:none;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:150;stroke-dashoffset:150;animation:amk .45s .35s ease forwards;filter:drop-shadow(0 4px 10px #000c)}
+.amk.ok{stroke:#3fbf5a}.amk.no{stroke:#8b1414}
+.amg{position:absolute;bottom:-16px;display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#13271fee;border:2px solid #8b1414;color:#f3efe0;font:700 20px/1 system-ui,sans-serif;box-shadow:0 6px 16px #0008;animation:amg .3s .7s ease both}
+.amg .ri{width:22px;height:22px;font-size:8px}
+.orv.still .amk{animation:none;stroke-dashoffset:0}.orv.still .amg,.orv.still .amc{animation:none}
+@keyframes amk{to{stroke-dashoffset:0}}
+@keyframes amg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* a row of face-down cards (a rival's hand, or yours when someone steals from you) */
+.hrow{--w:min(106px,calc((86vw - (var(--n) - 1) * 10px) / var(--n)));display:flex;gap:10px;justify-content:center;padding:18px 0 6px}
+.hbk{position:relative;flex:none;width:var(--w);height:calc(var(--w) * 1.46);transform:translateX(calc(var(--to,0) * (var(--w) + 10px)));transition:transform .26s ease}
+.hbk.solo{--w:150px}
+.hbk .cb svg,.hbk .cb img{width:min(50px,60%);height:auto}
+.hbk .pcw{--u:calc(var(--w) / 10);position:absolute;inset:0;animation:hflip .45s ease both}
+.hbk{--x:calc(var(--to,0) * (var(--w) + 10px))}
+.hbk.pk{cursor:pointer}.hbk.pk:hover{transform:translateX(var(--x)) translateY(-8px)}
+.hbk.took{z-index:2;transform:translateX(var(--x)) translateY(-14px) scale(1.08)}
+.hrow.vic .hbk.took{transform:translateX(var(--x)) translateY(-40px) scale(1.12)}
+.drf.hst h2{color:var(--bone)}.drf.hst .hrow{min-height:150px}
+@keyframes hflip{from{transform:rotateY(90deg)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){.hbk,.hbk .pcw{transition:none;animation:none}}
