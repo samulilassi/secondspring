@@ -802,7 +802,7 @@ function applyState(t){const was=G;let redo=null;NET.applying=true;
  finally{if(NET)NET.applying=false;if(redo!=null)choose(redo)} // your corporation choice was not saved (someone saved first): choose it again on the newest game
  runBots()}
 function setp(){const s=$('#set');s.hidden=!s.hidden;fillSet()}
-function fillSet(){$('#set').innerHTML=`<b>Settings</b><label>Music volume <span id="vl">${Math.round(vol*100)}%</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" oninput="setVol(this.value)"></label><label class="chk"><input type="checkbox" ${SHOWDISC?'checked':''} onchange="setDisc(this.checked)">Show discounts on cards</label><button onclick="help()">How to play</button><button onclick="cardsPage()">Cards</button>${G?`<button onclick="lobby()">Leave to lobby</button><small>Lobby code: ${G.code}</small>`:''}`}
+function fillSet(){$('#set').innerHTML=`<b>Settings</b><label>Music volume <span id="vl">${Math.round(vol*100)}%</span><input type="range" min="0" max="100" value="${Math.round(vol*100)}" oninput="setVol(this.value)"></label><label class="chk"><input type="checkbox" ${SHOWDISC?'checked':''} onchange="setDisc(this.checked)">Show discounts on cards</label><button onclick="help()">How to play</button><button onclick="cardsPage()">Cards</button><button onclick="creditsPage()">Credits</button>${G?`<button onclick="lobby()">Leave to lobby</button><small>Lobby code: ${G.code}</small>`:''}`}
 /* ---------- HOW TO PLAY: a step-by-step tutorial ----------
    Shown once before your first game (remembered in this browser as localStorage.ss_tut), and any time from Settings > How to play.
    TUT.p = the page you are on. TUT_PAGES says which main step (progress bar) each page belongs to: step 4 has 4 tile pages (Forest, Wetland, Fusion Plant, Ruin). */
@@ -1021,6 +1021,14 @@ function cardsPage(){$('#set').hidden=true;const P0={c:{n:''}},TY={B:'Build',A:'
  <div class="cpr">${Object.keys(TY).map(k=>`<button class="cpb ty${CF.y.has(k)?' on':''}" style="--tc:${TC[k]}" onclick="cfTog('y','${k}')"><i></i><span>${TY[k]}</span></button>`).join('')}${CF.s.size||CF.y.size?'<button class="cpb clr" onclick="CF={s:new Set(),y:new Set()};cardsPage()">Clear filters</button>':''}</div></div>
  <div class="pcg">${list.length?list.map(cd=>`<div class="pcw">${cardHTML(cd,P0)}</div>`).join(''):'<div class="none">No card has all of these.</div>'}</div></div>`);dismiss()}
 function cfTog(g,k){CF[g].has(k)?CF[g].delete(k):CF[g].add(k);const sc=document.querySelector('.cpg')?.scrollTop;cardsPage();const e=document.querySelector('.cpg');if(e&&sc)e.scrollTop=sc}
+/* ---------- CREDITS PAGE (Settings → Credits) ---------- */
+function creditsPage(){$('#set').hidden=true;
+ modal(`<div class="crd"><h2><img src="ui/logo-icon.png" alt="" onerror="this.outerHTML=LOGO">Credits</h2>
+ <p>Made by a 20-year-old CS student from Finland<span class="fi" aria-hidden="true"></span></p>
+ <p class="crs">Second Spring is my first website game.</p>
+ <p class="crt">Thanks for playing!</p>
+ <div class="crm"><small>For business inquiries or just to say hi:</small><a href="mailto:dev@secondspring.fi">dev@secondspring.fi</a></div>
+ <button class="pri" onclick="closeModal()">Close</button></div>`);dismiss()}
 /* player profile order: the most recently played card first, whatever its type. Cards with no recorded order (older saves) go last */
 const newestFirst=p=>{const po=p.po||[],at=id=>po.lastIndexOf(id);return[...p.tab,...(p.ev||[])].map((id,k)=>[id,k]).sort((a,b)=>at(b[0])-at(a[0])||a[1]-b[1]).map(x=>x[0])};
 function viewPlayer(i,keep){if(!G||!G.ps[i])return;const p=G.ps[i];if(!keep)PF={s:new Set(),y:new Set()};PFV=()=>viewPlayer(i,1);

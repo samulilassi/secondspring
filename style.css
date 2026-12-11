@@ -936,3 +936,13 @@ html.tablet :is(#stage,#logo,#top,#corps,#sec,#deck,#played,#res){touch-action:n
 .chi button{display:flex;padding:8px 12px}
 #cher{font-size:13px;color:#8a3b2a}#cher:empty{display:none}
 html:not(.tablet) .lobr{width:min(780px,92vw / var(--ui,1))}
+/* Settings → Credits page */
+.crd{width:min(380px,92vw);display:grid;gap:10px;padding:22px 26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;text-align:left;box-shadow:0 20px 50px #000a}
+.crd h2{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font:600 24px var(--serif);color:var(--bone)}
+.crd h2 img,.crd h2 svg{width:36px;height:36px;object-fit:contain}
+.crd p{font-size:14px}.crd .crs{opacity:.8}
+.crd .crt{font:italic 15px var(--serif);color:var(--lime)}
+.crd .crm{display:grid;gap:3px;margin-top:4px;user-select:text}.crd .crm small{font-size:12px}
+.crd a{color:var(--lime);font-weight:600;text-decoration:none}.crd a:hover{text-decoration:underline}
+.crd .fi{display:inline-block;width:18px;height:12px;margin-left:6px;vertical-align:-1px;border-radius:2px;background:linear-gradient(90deg,#0000 5px,#1b4fa0 5px 8px,#0000 8px),linear-gradient(#fff 4.5px,#1b4fa0 4.5px 7.5px,#fff 7.5px)}
+.crd .pri{justify-self:end;margin-top:6px}
